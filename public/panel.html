@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin cid-panel-home cid-admin-unified">
+  <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
+  <nav id="nav"></nav>
+  <header class="panel-hero">
+    <img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY">
+    <div class="panel-hero-copy"><span class="panel-kicker">PANEL DE ADMINISTRACIÓN</span><h1>Inicio</h1><p id="saludo" class="panel-greeting">Cargando...</p></div>
+  </header>
+  <p class="error" id="error"></p>
+
+  <section>
+    <h2>Solicitudes por aceptar <span id="contador" class="insignia estado-pendiente"></span></h2>
+    <div id="pendientes"></div>
+  </section>
+
+  <section class="panel-today">
+    <h2>Citas de hoy</h2>
+    <div id="hoy"></div>
+    <p><a href="/dia.html">Ver el día completo</a></p>
+  </section>
+
+  <p><button id="salir">Cerrar sesión</button></p>
+
+  <script src="/comun.js?v=6"></script>
+  <script src="/citas-ui.js?v=5"></script>
+  <script>
+    barraNav('panel');
+    const error = document.getElementById('error');
+    const mostrarError = (m) => { error.textContent = m; };
+
+    let ultimaVista;
+    async function obtener(vigente, auto) {
+      const [yo, pendientes, hoy] = await Promise.all([api('/api/auth/yo'), api('/api/citas?estado=solicitada'), api('/api/citas?fecha=' + hoyLima())]);
+      if (!vigente()) return;
+      const vista = JSON.stringify([yo, pendientes, hoy]);
+      if (auto && vista === ultimaVista) return; ultimaVista = vista;
+      if (!auto) error.textContent = '';
+      document.getElementById('saludo').textContent = 'Hola, ' + yo.nombre;
+
+      document.getElementById('contador').textContent = pendientes.length;
+      const cont = document.getElementById('pendientes');
+      cont.replaceChildren();
+      if (pendientes.length === 0) cont.appendChild(el('p', 'No hay solicitudes por aceptar.', 'vacio'));
+      for (const c of pendientes) {
+        const t = tarjetaCita(c, cargar, mostrarError);
+        t.insertBefore(el('p', 'Fecha: ' + nombreDia(c.fecha) + ' ' + fechaBonita(c.fecha), 'mini'), t.children[1]);
+        cont.appendChild(t);
+      }
+
+      const vivas = hoy.filter((c) => c.estado === 'aprobada' || c.estado === 'solicitada');
+      const contHoy = document.getElementById('hoy');
+      contHoy.replaceChildren();
+      if (vivas.length === 0) contHoy.appendChild(el('p', 'No hay citas para hoy.', 'vacio'));
+      for (const c of vivas) contHoy.appendChild(tarjetaCita(c, cargar, mostrarError));
+    }
+
+    const cargar = cargaPeriodica(obtener, {puedeActualizar: () => !seleccionandoTexto()});
+    document.getElementById('salir').addEventListener('click', async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.replace('/login.html');
+    });
+    recargarAlVolver(() => cargar().catch(() => {}));
+    cargar().catch((e) => { error.textContent = e.message; });
+  </script>
+</body>
+</html>

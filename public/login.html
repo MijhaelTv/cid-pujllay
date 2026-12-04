@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iniciar sesión</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin-login">
+  <div class="admin-ambient" aria-hidden="true"><span></span><span></span><span></span></div>
+  <main class="admin-login-layout">
+    <aside class="admin-welcome">
+      <img class="admin-welcome-logo" src="/img/logo-pujllay.png" alt="Logotipo de CID PUJLLAY">
+      <p class="admin-eyebrow">CID PUJLLAY · GESTIÓN INTERNA</p>
+      <h1>Un espacio para organizar cada visita educativa.</h1>
+      <p>Acceso exclusivo para la encargada y el personal autorizado.</p>
+      <div class="admin-decor" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+    </aside>
+    <section class="admin-login-card" aria-labelledby="admin-login-title">
+      <div class="admin-card-icon" aria-hidden="true">🔐</div>
+      <p class="admin-eyebrow">ADMINISTRACIÓN</p>
+      <h2 id="admin-login-title">Iniciar sesión</h2>
+      <p class="admin-card-subtitle">Ingresa tus credenciales para acceder al panel.</p>
+      <form id="formulario">
+        <label for="correo">Correo electrónico
+          <input type="email" id="correo" autocomplete="username" placeholder="correo@ejemplo.com" required>
+        </label>
+        <label for="password">Contraseña
+          <input type="password" id="password" autocomplete="current-password" placeholder="Tu contraseña" required>
+        </label>
+        <button type="submit">Ingresar al panel <span aria-hidden="true">→</span></button>
+      </form>
+      <p id="mensaje" class="error" role="alert" aria-live="polite"></p>
+      <p class="admin-login-note">Área privada · CID PUJLLAY</p>
+    </section>
+  </main>
+  <script>
+    document.getElementById('formulario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const mensaje = document.getElementById('mensaje');
+      mensaje.textContent = '';
+      try {
+        const respuesta = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            correo: document.getElementById('correo').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const datos = await respuesta.json();
+        if (!respuesta.ok) { mensaje.textContent = datos.error; return; }
+        window.location.replace('/panel.html');
+      } catch (error) {
+        mensaje.textContent = 'No se pudo conectar con el servidor';
+      }
+    });
+  </script>
+</body>
+</html>

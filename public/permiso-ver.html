@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Permiso firmado</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin">
+  <nav><a href="#" id="volver">← Volver a la cita</a></nav>
+  <h1 id="titulo"><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Permiso firmado</h1>
+  <p class="error" id="error"></p>
+  <div id="contenido" hidden>
+    <p id="linea1"></p>
+    <p id="linea2"></p>
+    <p id="linea3" class="nota"></p>
+    <div id="datos-oficiales"></div>
+    <p>Firma:</p>
+    <img id="firma" class="imagen-firma" alt="Firma">
+    <section id="anexo-director" class="anexo-director" hidden>
+      <div class="cabecera-oficial"><div class="logo-vacio"></div><strong>RELACIÓN DE ESTUDIANTES — CID PUJLLAY</strong><div class="logo-vacio"></div></div>
+      <p id="datos-anexo"></p>
+      <table class="tabla-anexo"><thead><tr><th>N.º</th><th>Apellidos y nombres del estudiante</th></tr></thead><tbody id="filas-anexo"></tbody></table>
+      <p class="nota">Los datos se completan conforme llegan los permisos de los padres. Las filas vacías indican autorizaciones pendientes de recibir. La relación no implica autorización de imagen: revise cada permiso individual.</p>
+    </section>
+    <div class="solo-edicion"><p id="original-estado" class="nota"></p><a id="descargar-original" hidden>Descargar archivo original adjunto</a> <button id="imprimir" type="button">Imprimir registro del permiso / PDF</button></div>
+  </div>
+
+  <script src="/comun.js?v=6"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const cita = params.get('cita');
+    document.getElementById('volver').href = '/cita.html?id=' + cita;
+
+    async function cargar() {
+      const esDirector = params.get('tipo') === 'director';
+      const url = esDirector
+        ? '/api/citas/' + cita + '/director'
+        : '/api/citas/' + cita + '/permisos/' + params.get('id');
+      const p = await api(url);
+      const enlace = document.getElementById('descargar-original');
+      enlace.hidden = !p.tiene_original;
+      if(p.tiene_original) enlace.href = url + '/original';
+      document.getElementById('original-estado').textContent = p.tiene_original ? 'Original adjunto sin modificar. Puede diferir de los datos corregidos y firmados en la web. No equivale a una firma certificada.' : 'Sin archivo original adjunto (permiso web o registro anterior).';
+      const fecha = new Date(p.firmado_en);
+      if (esDirector) {
+        document.getElementById('titulo').textContent = 'Permiso del director(a)';
+        document.getElementById('linea1').textContent = 'Director(a): ' + p.director_nombre;
+        document.getElementById('linea2').textContent = 'Institución: ' + (p.institucion || '—');
+        document.getElementById('datos-oficiales').textContent = 'DNI del director: ' + (p.director_dni || 'No registrado');
+        document.getElementById('anexo-director').hidden = false;
+        document.getElementById('imprimir').hidden = false;
+        document.getElementById('datos-anexo').textContent =
+          'Colegio: ' + (p.institucion || '—') + ' · Grado: ' + (p.grado || '—') +
+          ' · Sección: ' + (p.seccion || '—') + ' · Profesor(a): ' + (p.profesor || '—');
+        const cuerpo = document.getElementById('filas-anexo');
+        const recibidos = Array.isArray(p.estudiantes) ? p.estudiantes : [];
+        const cantidad = Math.max(Number(p.cantidad_estudiantes) || 0, recibidos.length);
+        for (let i = 0; i < cantidad; i++) {
+          const alumno = recibidos[i] || {};
+          const tr = document.createElement('tr');
+          for (const dato of [String(i + 1).padStart(2, '0'), alumno.nombre || '']) {
+            const td = document.createElement('td'); td.textContent = dato; tr.appendChild(td);
+          }
+          cuerpo.appendChild(tr);
+        }
+      } else {
+        document.getElementById('titulo').textContent = 'Permiso de uso de imagen';
+        document.getElementById('linea1').textContent = 'Estudiante: ' + p.estudiante_nombre;
+        document.getElementById('linea2').textContent = 'Firmado por: ' + p.apoderado_nombre + ' (padre, madre o apoderado)';
+        document.getElementById('datos-oficiales').textContent = 'Decisión: ' + (p.autoriza === true ? 'AUTORIZO' : p.autoriza === false ? 'NO AUTORIZO' : 'Sin registro anterior') +
+          ' · DNI del estudiante: ' + (p.estudiante_dni || '—') + ' · DNI del apoderado: ' + (p.apoderado_dni || '—') +
+          ' · Domicilio: ' + (p.apoderado_domicilio || '—');
+      }
+      document.getElementById('linea3').textContent =
+        'Visita del ' + fechaBonita(p.fecha) + ' · Firmado el ' + fecha.toLocaleString('es-PE');
+      document.getElementById('firma').src = p.firma; // el servidor solo guarda imagenes PNG validadas
+      document.getElementById('contenido').hidden = false;
+    }
+    document.getElementById('imprimir').addEventListener('click', () => window.print());
+    cargar().catch((e) => { document.getElementById('error').textContent = e.message; });
+  </script>
+</body>
+</html>

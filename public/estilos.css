@@ -1,0 +1,313 @@
+body { font-family: system-ui, sans-serif; max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+nav a { margin-right: 1rem; }
+form { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: 1rem 0; }
+label { display: flex; flex-direction: column; font-size: .9rem; gap: .25rem; }
+input, select { padding: .45rem; min-width: 10rem; }
+button { padding: .5rem 1rem; cursor: pointer; }
+table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+th, td { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; vertical-align: top; }
+.error { color: #b3261e; min-height: 1.25rem; }
+.vacio { color: #666; }
+
+/* Firma y paginas publicas */
+.canvas-firma { touch-action: none; border: 1px solid #999; width: 100%; max-width: 420px; height: auto; background: #fff; border-radius: 4px; }
+.publica form { flex-direction: column; align-items: stretch; max-width: 460px; }
+.publica input, .publica select { font-size: 1rem; min-width: 0; }
+.publica button { font-size: 1rem; padding: .7rem 1rem; }
+.texto-permiso { background: #f4f4f4; padding: .75rem 1rem; border-radius: 6px; line-height: 1.5; }
+.exito { color: #1a7f37; font-weight: 600; }
+.nota { color: #555; font-size: .9rem; }
+.ok { color: #1a7f37; }
+
+/* Pantalla de la sesion */
+.enlace { display: flex; gap: .5rem; align-items: center; margin: .4rem 0; flex-wrap: wrap; }
+.enlace span { min-width: 9rem; font-weight: 600; }
+.enlace input { flex: 1; min-width: 12rem; }
+.resumen { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: .75rem 0; }
+.resumen div { background: #f4f4f4; padding: .5rem 1rem; border-radius: 6px; }
+.check { color: #1a7f37; font-size: 1.2rem; text-decoration: none; font-weight: 700; }
+.imagen-firma { border: 1px solid #ccc; background: #fff; max-width: 100%; }
+
+/* Fase 1: citas */
+nav { margin-bottom: 1rem; }
+nav a.activo { font-weight: 700; text-decoration: none; color: #111; }
+.insignia { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.estado-pendiente { background: #fff3cd; color: #7a5c00; }
+.estado-aprobada { background: #d9f2e1; color: #14612b; }
+.estado-realizada { background: #e6e6e6; color: #444; }
+.estado-rechazada { background: #f8d7da; color: #842029; }
+.punto-verde { color: #1fa347; font-size: 1.4rem; text-decoration: none; line-height: 1; }
+.tarjeta { border: 1px solid #ddd; border-radius: 8px; padding: .75rem 1rem; margin: .6rem 0; background: #fff; }
+.tarjeta h3 { margin: 0 0 .25rem; font-size: 1rem; }
+.tarjeta p { margin: .2rem 0; }
+.tarjeta.pendiente { border-color: #e0b100; background: #fffbea; }
+.acciones { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+.acciones a.boton, a.boton { display: inline-block; padding: .45rem .9rem; border: 1px solid #888; border-radius: 4px; text-decoration: none; color: #111; background: #f4f4f4; }
+a.boton.whatsapp { background: #25d366; border-color: #1da851; color: #063; font-weight: 600; }
+.semana { display: grid; grid-template-columns: repeat(5, minmax(150px, 1fr)); gap: .6rem; overflow-x: auto; }
+.columna-dia h2 { font-size: .95rem; margin: .2rem 0; }
+.columna-dia .hoy { color: #0b57d0; }
+.mini { font-size: .85rem; }
+.turnos-lista label { flex-direction: row; align-items: center; gap: .5rem; padding: .5rem; border: 1px solid #ddd; border-radius: 6px; }
+.turnos-lista label.agotado { opacity: .5; }
+.entrada-nombre { min-width: 14rem; }
+.barra-semana { display: flex; gap: .75rem; align-items: center; margin: .5rem 0; flex-wrap: wrap; }
+
+/* Navegación directa desde las citas de la semana */
+.tarjeta-abrible { cursor:pointer; }
+.tarjeta-abrible:hover { outline:2px solid #4d9f7b; outline-offset:2px; }
+.tarjeta-abrible:focus-visible { outline:3px solid #217a56; outline-offset:2px; }
+
+/* Presentación de permisos basada en los formatos institucionales 2026 */
+.formato-oficial { background: #fff; color: #222; border: 1px solid #ddd; padding: 1.25rem; margin: 1rem 0; }
+.cabecera-oficial { display:flex; align-items:center; justify-content:space-between; gap:1rem; text-align:center; margin-bottom:1rem; }
+.logo-vacio { width:68px; height:55px; border:1px dashed #bbb; flex-shrink:0; }
+.formato-oficial .texto-permiso { line-height:1.6; text-align:justify; }
+fieldset { border:1px solid #bbb; padding:.75rem; margin:1rem 0; }
+fieldset label { display:inline-flex; align-items:center; gap:.35rem; margin-right:1.5rem; }
+
+/* Segunda hoja imprimible del permiso del director (sin logotipos por ahora). */
+.anexo-director { margin-top: 2rem; padding-top: 1rem; }
+.tabla-anexo { width:100%; border-collapse:collapse; font-size:.8rem; }
+.tabla-anexo th,.tabla-anexo td { border:1px solid #444; padding:.4rem; overflow-wrap:anywhere; }
+.tabla-anexo td { height:1.5rem; }
+@media print {
+  @page { size:A4; margin:12mm; }
+  body { max-width:none; margin:0; padding:0; font-size:11pt; }
+  nav, #imprimir, #error { display:none !important; }
+  .anexo-director { break-before:page; page-break-before:always; }
+  .tabla-anexo { font-size:9pt; }
+  .tabla-anexo tr { break-inside:avoid; }
+  .tabla-anexo thead { display:table-header-group; }
+  .imagen-firma { max-height:95px; }
+}
+
+/* ComboBox del catálogo UGEL: desplegable visible y desplazable */
+#bloque-form #formulario label[for="institucion"] { position: relative; display: block; }
+#institucion { padding-right: 2.5rem; }
+.abrir-colegios { position: absolute; right: .35rem; bottom: .35rem; width: 2rem; padding: .3rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.opciones-colegio { max-height: 280px; overflow-y: auto; border: 1px solid #000000; border-radius: 8px; background: #fff; color: #172235; margin: .25rem 0 .75rem; box-shadow: 0 6px 16px #0002; }
+.opciones-colegio[hidden] { display: none !important; }
+.opcion-colegio { display: block; width: 100%; text-align: left; padding: .7rem .8rem; border: 0; border-bottom: 1px solid #000000; background: #f4f4f4; color: #172235; cursor: pointer; font: inherit; }
+.opcion-colegio:hover, .opcion-colegio:focus { background: #0e0e0e; }
+.sin-colegios { padding: .8rem; color: #475569; }
+
+/* Formularios directamente sobre el documento oficial; previsualización e impresión */
+.hoja-documento {background:white;color:#172235;max-width:820px;margin:1.2rem auto;padding:2.2rem;border:1px solid #d3dce8;box-shadow:0 8px 24px #102c5017;line-height:1.85;font-family:Georgia,'Times New Roman',serif;}
+.hoja-documento h2 {font-family:Arial,sans-serif;font-size:1.15rem;line-height:1.35;margin:.3rem 0;}
+.hoja-documento p {text-align:justify;margin:1rem 0;}
+.hoja-documento .cabecera-oficial {border-bottom:2px solid #0d4a9e;padding-bottom:.8rem;}
+.campo-linea {display:inline-flex!important;vertical-align:baseline;min-width:190px;max-width:100%;width:auto!important;margin:0 .2rem!important;}
+.campo-linea input,.campo-linea select {width:100%;min-width:140px;max-width:100%;padding:.15rem .25rem!important;margin:0!important;border:0!important;border-bottom:1px solid #1e4779!important;border-radius:0!important;background:#f1f6ff!important;color:#172235!important;font:inherit!important;}
+.campo-linea.corto {min-width:110px;}
+.sr-only {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.opciones-autorizacion {display:flex;gap:2rem;flex-wrap:wrap;}
+.opciones-autorizacion label {display:flex;gap:.5rem;align-items:center;}
+.opciones-autorizacion input {width:auto!important;}
+.area-firma {display:flex;flex-direction:column;align-items:center;margin:2rem auto 0;text-align:center;max-width:440px;}
+.area-firma canvas {max-width:100%;touch-action:none;border:1px solid #ccd6e5;border-bottom:2px solid #222;background:#fff;}
+.area-firma strong {font-size:.8rem;margin-top:.6rem;}
+.firma-documento {max-width:100%;width:420px;height:160px;object-fit:contain;border-bottom:2px solid #222;}
+.acciones-documento {display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin:1rem auto 2rem;}
+.valor-documento {font-weight:bold;border-bottom:1px solid #555;white-space:pre-wrap;overflow-wrap:anywhere;}
+.nota-documento {font-size:.82rem;color:#475569;}
+.anexo-documento {break-before:page;}
+@media(max-width:600px){.hoja-documento{padding:1rem;font-size:.92rem}.cabecera-oficial .logo-vacio{width:40px;height:38px}.campo-linea{min-width:145px}.acciones-documento button{width:100%;}}
+@media print {body.publica{background:#fff!important;margin:0!important;padding:0!important}body.publica>h1,body.publica>#info,body.publica>#error,body.publica>#exito,#formulario,#previsualizacion>h2,#previsualizacion>p,.acciones-documento{display:none!important}#contenido,#previsualizacion,#documento-vista{display:block!important}#documento-vista .hoja-documento{box-shadow:none;border:0;max-width:none;margin:0;padding:0;break-inside:avoid}#documento-vista .anexo-documento{break-before:page}.nota-documento{color:#333}}
+
+
+/* === IDENTIDAD VISUAL CID PUJLLAY | paleta provisional 2026 === */
+:root{--cid-blue:#0647a8;--cid-blue-dark:#073474;--cid-orange:#f5a623;--cid-yellow:#f8d83a;--cid-ink:#172b4d;--cid-muted:#61728b;--cid-bg:#edf4fc;--cid-line:#d9e4f2;--cid-white:#fff;--cid-shadow:0 10px 30px rgba(7,52,116,.10)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:1180px;margin:0 auto;padding:1.5rem clamp(1rem,3vw,2.5rem) 4rem;color:var(--cid-ink);background:linear-gradient(150deg,#f5f9ff 0%,var(--cid-bg) 65%,#fffaf0 100%);min-height:100vh;line-height:1.55}
+h1,h2,h3{color:var(--cid-blue-dark);letter-spacing:-.025em;line-height:1.25}
+h1{font-size:clamp(1.7rem,3vw,2.5rem);margin:1rem 0}h2{font-size:clamp(1.2rem,2vw,1.55rem)}
+a{color:var(--cid-blue);text-underline-offset:3px}a:hover{color:var(--cid-blue-dark)}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;padding:.85rem 1rem;background:var(--cid-blue-dark);border-radius:16px;box-shadow:var(--cid-shadow);margin-bottom:1.5rem}
+nav a{color:#fff!important;text-decoration:none;font-weight:600;font-size:.92rem;padding:.6rem .85rem;border-radius:9px;margin:0;transition:background .15s ease}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.18)}
+section,.tarjeta,.card,.panel-card{border:1px solid var(--cid-line);background:#fff;border-radius:16px;padding:clamp(1rem,2vw,1.5rem);box-shadow:var(--cid-shadow);margin:1rem 0 1.4rem}
+form{gap:.9rem}label{font-weight:600;color:var(--cid-ink);gap:.4rem}
+input:not([type=checkbox]):not([type=radio]),select,textarea{background:#fff;color:var(--cid-ink);border:1px solid #b9cbe1;border-radius:10px;padding:.7rem .85rem;font:inherit;min-height:42px;max-width:100%;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:2px solid transparent;border-color:var(--cid-blue);box-shadow:0 0 0 3px rgba(6,71,168,.16)}
+button,.boton,a.boton,input[type=submit]{display:inline-flex;justify-content:center;align-items:center;gap:.4rem;border:1px solid transparent;background:var(--cid-blue);color:#000000!important;border-radius:10px;padding:.7rem 1.05rem;min-height:42px;font:600 .95rem system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 3px 10px rgba(6,71,168,.14);transition:transform .15s,background .15s}
+button:hover,.boton:hover,a.boton:hover,input[type=submit]:hover{background:var(--cid-blue-dark);transform:translateY(-1px)}
+button:disabled{opacity:.55;cursor:not-allowed;transform:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cid-orange);outline-offset:3px}
+button[type=submit],.acciones-documento button[type=submit]{background:var(--cid-orange);color:#172b4d!important}
+button[type=submit]:hover{background:#e5960e}
+table{background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--cid-line);box-shadow:0 3px 12px rgba(7,52,116,.05)}
+th{background:#eaf2ff;color:var(--cid-blue-dark);font-weight:700}th,td{padding:.8rem .9rem;border-bottom:1px solid var(--cid-line)}tr:hover td{background:#f8fbff}
+.nota,.vacio{color:var(--cid-muted)}.error{color:#a52720}.exito,.ok{color:#166534}
+.insignia{border-radius:999px;padding:.25rem .6rem}
+.opciones-colegio{z-index:30;box-shadow:0 14px 35px #07347425;border-color:var(--cid-line);border-radius:12px}.opcion-colegio:hover,.opcion-colegio:focus{background:#eaf2ff;color:var(--cid-blue-dark)}
+/* Documento oficial: superficie neutra para preservar apariencia al imprimir */
+body.publica .hoja-documento{background:#fff;border:1px solid #cfd9e6;border-radius:4px;box-shadow:0 14px 38px rgba(7,52,116,.10);color:#172235}
+body.publica .hoja-documento section{box-shadow:none;border:0;border-radius:0;padding:0;margin:0;background:transparent}
+.cabecera-oficial{gap:1rem}.logo-vacio{border:1px dashed #b8c8dd;background:#fff}
+.acciones-documento{padding:1rem;background:#fff;border:1px solid var(--cid-line);border-radius:14px;box-shadow:var(--cid-shadow)}
+.acciones-documento button{flex:0 1 auto}
+/* Vista móvil */
+@media(max-width:700px){body{padding:1rem .8rem 3rem}nav{border-radius:12px;padding:.5rem}nav a{padding:.55rem .65rem;font-size:.84rem}section,.tarjeta{padding:1rem}table{display:block;overflow-x:auto}form{align-items:stretch}form>label{width:100%}.hoja-documento{overflow-wrap:anywhere}}
+/* El PDF debe conservar el formato oficial, sin decoración del sistema */
+@media print{html,body,body.publica{background:#fff!important;color:#000!important;max-width:none!important;margin:0!important;padding:0!important;box-shadow:none!important}nav,.acciones-documento{display:none!important}section,.tarjeta,.card{box-shadow:none!important}body.publica .hoja-documento{box-shadow:none!important;border:0!important;border-radius:0!important}body.publica .hoja-documento section{border:0!important}button,.boton{display:none!important}table{box-shadow:none!important}th{background:#fff!important;color:#000!important}}
+
+/* Identidad visual CID PUJLLAY: imagen local reutilizable */
+h1:has(> .logo-institucional) { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.logo-institucional { width: 68px; height: 68px; object-fit: contain; flex-shrink: 0; border-radius: 50%; background: white; }
+@media (max-width: 600px) { .logo-institucional { width: 52px; height: 52px; } }
+@media print { .logo-institucional { width: 48px; height: 48px; } }
+
+/* Membrete de los permisos oficiales 2026: solo afecta a los documentos. */
+.cabecera-permiso-2026 {display:grid!important;grid-template-columns:95px minmax(0,1fr) 95px;align-items:start!important;gap:10px!important;border-bottom:0!important;padding-bottom:0!important;margin-bottom:1.5rem!important;text-align:center;}
+.cabecera-permiso-2026 .logo-documento{width:88px;height:75px;object-fit:contain;max-width:100%;justify-self:center;}
+.cabecera-permiso-2026 .membrete-documento{min-width:0;}
+.cabecera-permiso-2026 .lema-documento{font:600 12px/1.35 Arial,sans-serif;color:#315a96;margin:5px 0 9px;}
+.cabecera-permiso-2026 .linea-membrete{height:4px;background:#0d4a9e;border-radius:2px;margin:0 0 24px;}
+.cabecera-permiso-2026 h2{font:700 16px/1.35 Arial,sans-serif!important;color:#111!important;margin:0!important;}
+@media(max-width:600px){.cabecera-permiso-2026{grid-template-columns:48px minmax(0,1fr) 48px;gap:5px!important}.cabecera-permiso-2026 .logo-documento{width:46px;height:45px}.cabecera-permiso-2026 .lema-documento{font-size:9px}.cabecera-permiso-2026 h2{font-size:12px!important}.cabecera-permiso-2026 .linea-membrete{margin-bottom:12px}}
+@media print{.cabecera-permiso-2026{grid-template-columns:85px minmax(0,1fr) 85px!important}.cabecera-permiso-2026 .logo-documento{width:80px;height:70px}.cabecera-permiso-2026 .lema-documento{font-size:11px}.cabecera-permiso-2026 h2{font-size:15px!important}.cabecera-permiso-2026 .linea-membrete{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Selector exclusivo de horario de visita */
+.turnos-lista .turnos-titulo { font-weight: 700; margin-bottom: .65rem; }
+.turnos-lista .turno-opcion { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem; margin: .5rem 0; border: 1px solid #ccd9e9; border-radius: 12px; background: #fff; cursor: pointer; }
+.turnos-lista .turno-opcion:has(input:checked) { border-color: #0647a8; background: #edf5ff; box-shadow: 0 0 0 1px #0647a8; }
+.turnos-lista .turno-opcion input { width: 18px; height: 18px; flex: none; accent-color: #0647a8; }
+.turnos-lista .turno-opcion span { display: flex; flex-direction: column; gap: .2rem; }
+.turnos-lista .turno-opcion small { color: #51647d; }
+.turnos-lista .turno-opcion.agotado { opacity: .55; cursor: not-allowed; }
+
+
+/* === Adaptación responsive global CID PUJLLAY (sin Bootstrap externo) === */
+*,*::before,*::after{box-sizing:border-box}
+html{max-width:100%;-webkit-text-size-adjust:100%}
+body:not(.pagina-inicio){width:100%;max-width:1100px;min-width:0;overflow-wrap:break-word}
+body:not(.pagina-inicio) img,body:not(.pagina-inicio) svg,body:not(.pagina-inicio) video{max-width:100%;height:auto}
+body:not(.pagina-inicio) nav{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .65rem}
+body:not(.pagina-inicio) nav a{margin-right:0}
+body:not(.pagina-inicio) form,body:not(.pagina-inicio) section,body:not(.pagina-inicio) article,body:not(.pagina-inicio) .tarjeta{min-width:0;max-width:100%}
+body:not(.pagina-inicio) label{min-width:0;max-width:100%}
+body:not(.pagina-inicio) input:not([type=checkbox]):not([type=radio]),body:not(.pagina-inicio) select,body:not(.pagina-inicio) textarea{max-width:100%;min-width:0}
+body:not(.pagina-inicio) button,body:not(.pagina-inicio) .boton{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body:not(.pagina-inicio) .tabla-responsive{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+body:not(.pagina-inicio) .tabla-responsive>table{min-width:520px}
+body:not(.pagina-inicio) .hoja-documento{width:100%;max-width:100%;overflow-wrap:anywhere}
+body:not(.pagina-inicio) .semana{max-width:100%;-webkit-overflow-scrolling:touch}
+body:not(.pagina-inicio) .enlace{max-width:100%}
+@media(max-width:700px){
+ body:not(.pagina-inicio){margin:0 auto;padding:1rem .85rem;font-size:16px}
+ body:not(.pagina-inicio) h1{font-size:clamp(1.3rem,5vw,1.8rem);line-height:1.25;display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+ body:not(.pagina-inicio) h2{font-size:clamp(1.12rem,4.5vw,1.45rem)}
+ body:not(.pagina-inicio) nav{gap:.4rem;padding:.4rem 0;overflow-wrap:anywhere}
+ body:not(.pagina-inicio) nav a{display:inline-flex;align-items:center;min-height:40px;padding:.4rem .6rem;border-radius:8px;background:#edf4ff;text-decoration:none}
+ body:not(.pagina-inicio) form{flex-direction:column;align-items:stretch;gap:.75rem}
+ body:not(.pagina-inicio) form>label,body:not(.pagina-inicio) form>fieldset,body:not(.pagina-inicio) form>button{width:100%;max-width:100%}
+ body:not(.pagina-inicio) form>label>input:not([type=checkbox]):not([type=radio]),body:not(.pagina-inicio) form>label>select,body:not(.pagina-inicio) form>label>textarea{width:100%;min-height:44px;font-size:16px}
+ body:not(.pagina-inicio) button,body:not(.pagina-inicio) a.boton{min-height:42px}
+ body:not(.pagina-inicio) .tarjeta{padding:.85rem}
+ body:not(.pagina-inicio) .barra-semana{gap:.5rem}
+ body:not(.pagina-inicio) .semana{grid-template-columns:repeat(5,minmax(175px,1fr))}
+ body:not(.pagina-inicio) .enlace{flex-direction:column;align-items:stretch}
+ body:not(.pagina-inicio) .enlace input{width:100%;min-width:0}
+ body:not(.pagina-inicio) .hoja-documento{padding:1rem .75rem;font-size:.92rem;line-height:1.65}
+ body:not(.pagina-inicio) .hoja-documento p{text-align:left}
+ body:not(.pagina-inicio) .campo-linea{min-width:0;max-width:100%;width:min(100%,220px)!important}
+ body:not(.pagina-inicio) .campo-linea input,body:not(.pagina-inicio) .campo-linea select{min-width:0;width:100%;font-size:16px!important}
+ body:not(.pagina-inicio) .area-firma{width:100%;max-width:100%}
+ body:not(.pagina-inicio) .canvas-firma,body:not(.pagina-inicio) .area-firma canvas{max-width:100%;touch-action:none}
+ body:not(.pagina-inicio) .acciones-documento{flex-direction:column;align-items:stretch}
+ body:not(.pagina-inicio) .acciones-documento button{width:100%}
+}
+@media(max-width:390px){body:not(.pagina-inicio){padding:.8rem .6rem}body:not(.pagina-inicio) .hoja-documento{padding:.7rem .5rem}body:not(.pagina-inicio) .cabecera-permiso-2026 .lema-documento{font-size:8px}}
+@media print{body:not(.pagina-inicio){max-width:none!important;margin:0!important;padding:0!important}body:not(.pagina-inicio) .tabla-responsive{overflow:visible!important}body:not(.pagina-inicio) .tabla-responsive>table{min-width:0!important}}
+
+.cotejo-error { outline: 2px solid #b91c1c !important; background: #fef2f2 !important; }
+.cotejo-ok { outline: 2px solid #15803d; background: #dcfce7; }
+
+/* La confirmación del cotejo solo debe resaltarse en pantalla. */
+@media print {
+  #documento-vista .cotejo-ok {
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Formatos en blanco e importación local, sin afectar la impresión del permiso lleno. */
+#importacion-permiso > label { margin-top: 1rem; }
+#importacion-permiso input[type=file] { width: 100%; margin: .5rem 0; }
+#referencia-permiso[hidden], #formato-blanco[hidden] { display: none !important; }
+.acciones-referencia { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin: .8rem 0; }
+#visor-original { text-align: center; }
+#visor-original img { display: block; margin: 0 auto; max-width: 100%; max-height: 75vh; object-fit: contain; }
+.linea-formato-blanco { display: inline-block; border-bottom: 1px solid #222; vertical-align: baseline; min-height: 1.2em; }
+.linea-larga { width: 64mm; max-width: 100%; }
+.linea-corta { width: 28mm; }
+.linea-fecha { width: 55mm; }
+.casilla-formato-blanco { font-size: 1.2em; }
+.firma-formato-blanco { height: 27mm; width: 100%; max-width: 95mm; border-bottom: 1px solid #222; }
+@media print {
+  #importacion-permiso { display: none !important; }
+  body.imprimir-formato-blanco #previsualizacion { display: none !important; }
+  body.imprimir-formato-blanco #formato-blanco { display: block !important; }
+  body.imprimir-formato-blanco #formato-blanco .hoja-documento { width: 100%; max-width: none; margin: 0; padding: 0; font-size: 11pt; line-height: 1.65; box-shadow: none; border: 0; }
+  body.imprimir-formato-blanco #formato-blanco .hoja-documento p { text-align: justify; }
+}
+@media print {
+  body.imprimir-formato-blanco #formato-blanco .opciones-autorizacion label { flex-direction: row; }
+  body.imprimir-formato-blanco #formato-blanco .hoja-documento p:has(.linea-formato-blanco) { text-align: left; }
+}
+
+/* Revisión OCR local */
+#ocr-resultados { padding: 12px; border: 1px solid #b8c4cf; border-radius: 8px; margin-top: 12px; }
+.ocr-fila { display:flex; align-items:flex-start; gap:10px; padding:8px; border-bottom:1px solid #ddd; overflow-wrap:anywhere; }
+.ocr-fila input { width:auto; flex-shrink:0; }
+#ocr-texto { white-space:pre-wrap; overflow-wrap:anywhere; max-height:220px; overflow:auto; }
+#ocr-aviso { color:#334155; }
+@media print { #importacion-permiso { display:none !important; } }
+
+#importacion-permiso[hidden], #ocr-resultados[hidden] { display:none !important; }
+
+/* Descarga directa independiente del formulario y de la carga de la visita. */
+#descarga-formato-publico { margin: 1rem 0; padding: 1rem; background: #fff; border: 1px solid var(--cid-line,#d9e4f2); border-radius: 12px; }
+#descarga-formato-publico h2 { margin-top: 0; }
+#descarga-formato-publico .boton-descarga-formato { display: inline-block; box-sizing: border-box; padding: .85rem 1.2rem; border-radius: 8px; background: #0647a8; color: #fff !important; font-weight: 700; text-decoration: none; text-align: center; }
+#descarga-formato-publico .boton-descarga-formato:hover { background: #073474; }
+#descarga-formato-publico .boton-descarga-formato:focus-visible { outline: 3px solid #f5a623; outline-offset: 3px; }
+@media(max-width:600px) { #descarga-formato-publico .boton-descarga-formato { width:100%; } }
+@media print { #descarga-formato-publico { display:none!important; } }
+/* OCR dirigido de fotografías: selección táctil o con ratón. */
+#ocr-zona-foto{margin:12px 0;padding:12px;border:1px solid #a6b8ca;border-radius:8px;}
+#ocr-zona-foto[hidden],#ocr-zona-editor[hidden]{display:none!important;}
+#ocr-zona-foto button{margin:6px 0;}
+#ocr-zona-canvas{display:block;width:100%;height:auto;max-width:850px;touch-action:none;cursor:crosshair;border:1px solid #9ca3af;box-sizing:border-box;}
+#ocr-zona-recorte{display:block;max-width:100%;height:auto;max-height:180px;border:1px solid #9ca3af;}
+
+/* Firma propia adjunta: controles de edición fuera del documento impreso. */
+.firma-importacion{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:12px;padding:1rem;margin:1rem 0;background:#f8fafc;}
+.firma-importacion h3{margin-top:0;}.firma-importacion input[type=file]{width:100%;box-sizing:border-box;}
+.firma-comparacion{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;}
+.firma-comparacion>div{min-width:0;text-align:center;}.firma-comparacion canvas{display:block;max-width:100%;max-height:240px;width:auto;height:auto;margin:8px auto;border:1px solid #cbd5e1;background:white;}
+#firma-resultado{background:repeating-conic-gradient(#e5e7eb 0% 25%,white 0% 50%) 0 0/14px 14px;}
+.firma-confirmacion{display:flex;flex-direction:row;align-items:flex-start;gap:8px;margin:12px 0;}.firma-confirmacion input{width:auto!important;flex-shrink:0;}
+#firma-revision[hidden]{display:none!important;}#firma-aplicar:disabled{opacity:.5;cursor:not-allowed;}
+@media(max-width:550px){.firma-comparacion{grid-template-columns:1fr;}}
+@media print{.firma-importacion{display:none!important;}}
+
+.firma-ajustes{display:grid;gap:7px;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin-top:10px;}
+.firma-ajustes input[type=range]{width:100%;padding:0;box-sizing:border-box;}
+.firma-ajustes select{width:100%;box-sizing:border-box;}
+.firma-ajustes button{justify-self:start;}
+
+#firma-color-grupo[hidden],#firma-tinta-grupo[hidden]{display:none!important;}
+#firma-color{width:72px;height:40px;padding:2px;cursor:pointer;}
+#firma-original.firma-elegir-color{cursor:crosshair;}
+.firma-zona{margin-top:12px;}
+.firma-zona button{margin:4px 4px 4px 0;}
+.firma-zona button:disabled{opacity:.5;cursor:not-allowed;}
+.firma-comparacion #firma-original{max-height:420px;touch-action:manipulation;}
+
+@media print {
+  .solo-edicion { display:none !important; }
+}

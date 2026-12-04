@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mi visita</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+</head>
+<body class="publica">
+  <h1><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Mi visita</h1>
+  <div id="resumen" class="tarjeta" hidden>
+    <p id="estado"></p>
+    <p id="info"></p>
+    <p id="mensaje" class="nota"></p>
+    <p id="actualizar-contenedor" hidden><button type="button" id="actualizar-estado">Actualizar estado</button> <span class="nota">Esta página también revisa el estado automáticamente.</span></p>
+    <p id="boton-whatsapp" hidden><a id="whatsapp" class="boton whatsapp" target="_blank" rel="noopener">Escribir a la encargada por WhatsApp</a></p>
+  </div>
+  <section class="tarjeta" id="codigo-reciente" hidden>
+    <h2>Guarda tu código de consulta</h2>
+    <p>Lo necesitarás junto con tu celular si cierras esta página.</p>
+    <p><strong id="codigo-texto"></strong> <button type="button" id="copiar-codigo">Copiar código</button></p>
+    <a href="/consultar.html">Consultar una solicitud</a>
+  </section>
+  <p class="error" id="error"></p>
+
+  <section id="bloque-enlaces" hidden>
+    <h2>Enlaces para compartir</h2>
+    <p class="nota">Comparte el primero en el grupo de tu aula y envía el segundo al director o directora. Cada permiso vale solo para esta visita.</p>
+    <div class="enlace"><span>Padres de familia</span><input type="text" id="enlace-permiso" readonly><button data-copiar="enlace-permiso">Copiar</button></div>
+    <div class="enlace"><span>Director(a)</span><input type="text" id="enlace-director" readonly><button data-copiar="enlace-director">Copiar</button></div>
+    <p class="nota" id="aviso-copiado"></p>
+  </section>
+
+  <section id="bloque-form" hidden>
+    <h2>Datos de tu grupo</h2>
+    <form id="formulario">
+      <label for="institucion">Institución educativa
+        <input type="text" id="institucion" maxlength="150" placeholder="Escribe para buscar un colegio" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="opciones-colegio" aria-haspopup="listbox" required>
+        <button type="button" id="abrir-colegios" class="abrir-colegios" aria-label="Mostrar colegios">▾</button>
+      </label>
+      <div id="opciones-colegio" class="opciones-colegio" role="listbox" hidden></div>
+      <p id="ayuda-colegio" class="nota">Escribe al menos 2 letras y selecciona un colegio del catálogo UGEL. No se pueden agregar colegios nuevos.</p>
+      <label>Grado
+        <input type="text" id="grado" list="grados" maxlength="40" placeholder="Ej. 2° grado" required>
+        <datalist id="grados">
+          <option value="Inicial 4 años"><option value="Inicial 5 años">
+          <option value="1° grado"><option value="2° grado"><option value="3° grado">
+          <option value="4° grado"><option value="5° grado"><option value="6° grado">
+        </datalist>
+      </label>
+      <label>Sección
+        <input type="text" id="seccion" list="secciones" maxlength="20" placeholder="Ej. A" required>
+        <datalist id="secciones"><option value="Única"><option value="A"><option value="B"><option value="C"><option value="D"></datalist>
+      </label>
+      <label>¿Cuántos estudiantes vendrán? <input type="number" id="cantidad" min="1" max="500" required></label>
+      <label>Docente(s) que acompañarán al grupo
+        <input type="text" id="docentes" maxlength="200" placeholder="Docente de aula, tutor o auxiliar" required>
+      </label>
+      <button type="submit" id="boton">Enviar datos</button>
+    </form>
+    <p id="exito" class="exito"></p>
+  </section>
+
+  <script src="/comun.js?v=6"></script>
+  <script>
+    const tokenLocal = location.pathname.split('/').pop();
+    const codigoReciente = localStorage.getItem('cid_codigo_'+tokenLocal);
+    if (codigoReciente) {
+      document.getElementById('codigo-reciente').hidden = false;
+      document.getElementById('codigo-texto').textContent = codigoReciente;
+      document.getElementById('copiar-codigo').addEventListener('click', () => navigator.clipboard.writeText(codigoReciente));
+    }
+    const token = location.pathname.split('/').pop();
+    const url = '/api/publico/docente/' + token;
+    const error = document.getElementById('error');
+
+    const MENSAJES = {
+      solicitada: 'Tu solicitud está pendiente de aprobación. Por seguridad, el formulario y los enlaces de permisos aparecerán aquí cuando la encargada acepte la visita. Puedes contactarla por WhatsApp si necesitas consultar el estado.',
+      aprobada: 'La encargada aceptó tu visita. Completa el formulario de tu grupo y comparte los enlaces de permiso con el director y los padres de familia.',
+      rechazada: 'Esta solicitud no fue aceptada. Puedes hacer una nueva reserva con otra fecha.',
+      cancelada: 'Esta visita fue cancelada. Puedes hacer una nueva reserva.'
+    };
+
+    const inputInstitucion = document.getElementById('institucion');
+    const opcionesColegio = document.getElementById('opciones-colegio');
+    const ayudaColegio = document.getElementById('ayuda-colegio');
+    let colegioSeleccionado = null;
+    let temporizadorBusqueda = null;
+    let solicitudBusqueda = 0;
+    let colegioGuardadoId = null;
+    const normalizar = s => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-PE');
+    function cerrarOpciones() {
+      opcionesColegio.hidden = true;
+      inputInstitucion.setAttribute('aria-expanded', 'false');
+    }
+    function mostrarOpciones(colegios) {
+      opcionesColegio.replaceChildren();
+      const texto = inputInstitucion.value.trim();
+      if (!colegios.length) {
+        const aviso = document.createElement('div');
+        aviso.className = 'sin-colegios';
+        aviso.textContent = 'No se encontraron colegios. Prueba con otro nombre o código de local.';
+        opcionesColegio.append(aviso);
+      }
+      colegios.forEach(c => {
+        const boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'opcion-colegio';
+        boton.setAttribute('role', 'option');
+        boton.textContent = `${c.nombre} — Local ${c.codigo_local}${c.distrito ? ' · ' + c.distrito : ''}`;
+        boton.addEventListener('click', () => {
+          colegioSeleccionado = c;
+          colegioGuardadoId = c.id;
+          inputInstitucion.value = `${c.nombre} — Local ${c.codigo_local}`;
+          ayudaColegio.textContent = 'Colegio UGEL seleccionado: local ' + c.codigo_local;
+          cerrarOpciones();
+        });
+        opcionesColegio.append(boton);
+      });
+      opcionesColegio.hidden = false;
+      inputInstitucion.setAttribute('aria-expanded', 'true');
+    }
+    async function buscarColegios() {
+      const numero = ++solicitudBusqueda;
+      const texto = inputInstitucion.value.trim();
+      try {
+        const d = await api('/api/publico/colegios?q=' + encodeURIComponent(texto));
+        if (numero !== solicitudBusqueda) return;
+        mostrarOpciones(d.colegios || []);
+      } catch(e) { if (numero === solicitudBusqueda) ayudaColegio.textContent = 'No se pudo consultar el catálogo UGEL. Intenta nuevamente.'; }
+    }
+    inputInstitucion.addEventListener('input', () => {
+      colegioSeleccionado = null;
+      colegioGuardadoId = null;
+      ayudaColegio.textContent = 'Selecciona un colegio de las sugerencias del catálogo UGEL.';
+      clearTimeout(temporizadorBusqueda);
+      temporizadorBusqueda = setTimeout(buscarColegios, 250);
+    });
+    inputInstitucion.addEventListener('focus', buscarColegios);
+    document.getElementById('abrir-colegios').addEventListener('click', () => { inputInstitucion.focus(); buscarColegios(); });
+    inputInstitucion.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarOpciones(); });
+    document.addEventListener('click', e => {
+      if (e.target !== inputInstitucion && e.target.id !== 'abrir-colegios' && !opcionesColegio.contains(e.target)) cerrarOpciones();
+    });
+    let pendienteEstado = true;
+
+    async function obtener(vigente) {
+      try {
+        const d = await api(url);
+        if(!vigente()) return;
+        const c = d.cita;
+        document.getElementById('resumen').hidden = false;
+        const estado = document.getElementById('estado');
+        estado.replaceChildren(insigniaEstado(c.estado, c.fecha));
+        const horario = textoHorario(c.hora_inicio, c.hora_fin);
+        document.getElementById('info').textContent =
+          nombreDia(c.fecha) + ' ' + fechaBonita(c.fecha) + (horario ? ' · ' + horario : '') + ' · ' + c.nivel;
+        document.getElementById('mensaje').textContent = MENSAJES[c.estado] || '';
+        const pendiente = c.estado === 'solicitada';
+        document.getElementById('actualizar-contenedor').hidden = !pendiente;
+        pendienteEstado = pendiente;
+        error.textContent = '';
+
+        if (d.whatsapp_encargada) {
+          const texto = 'Hola, soy ' + (c.docente_nombre || 'docente') + '. Hice una solicitud de visita para el ' +
+            fechaBonita(c.fecha) + (horario ? ' (' + horario + ')' : '') + '. ¿Me pueden confirmar?';
+          document.getElementById('whatsapp').href = enlaceWhatsApp(d.whatsapp_encargada, texto);
+          document.getElementById('boton-whatsapp').hidden = false;
+        }
+
+        // La reserva pendiente solo muestra el estado. Los enlaces se revelan al aprobarse.
+        if (c.estado !== 'aprobada') return;
+        if (d.enlaces) {
+          document.getElementById('enlace-permiso').value = d.enlaces.permiso;
+          document.getElementById('enlace-director').value = d.enlaces.director;
+          document.getElementById('bloque-enlaces').hidden = false;
+        }
+
+        const f = d.formulario;
+        if (f) {
+          inputInstitucion.value = f.colegio_id && f.codigo_local ? `${f.institucion} — Local ${f.codigo_local}` : f.institucion;
+          colegioGuardadoId = f.colegio_id || null;
+          colegioSeleccionado = f.colegio_id ? { id: f.colegio_id, nombre: f.institucion, codigo_local: f.codigo_local } : null;
+          cerrarOpciones();
+          document.getElementById('grado').value = f.grado;
+          document.getElementById('seccion').value = f.seccion;
+          document.getElementById('cantidad').value = f.cantidad_estudiantes;
+          document.getElementById('docentes').value = f.docentes;
+          document.getElementById('boton').textContent = 'Actualizar datos';
+          document.getElementById('exito').textContent = 'Ya enviaste los datos de tu grupo. Puedes corregirlos.';
+        }
+        if (!c.vigente) { error.textContent = 'Este enlace ya venció.'; return; }
+        document.getElementById('bloque-form').hidden = false;
+      } catch (e) { error.textContent = e.message; }
+    }
+
+    const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>pendienteEstado});
+    document.getElementById('actualizar-estado').addEventListener('click', cargar);
+
+    const avisar = (m) => { document.getElementById('aviso-copiado').textContent = m; };
+    document.querySelectorAll('[data-copiar]').forEach((b) => {
+      b.addEventListener('click', () => copiarTexto(document.getElementById(b.dataset.copiar).value, avisar));
+    });
+
+    document.getElementById('formulario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.textContent = '';
+      try {
+        await api(url, { method: 'POST', body: JSON.stringify({
+          institucion: inputInstitucion.value,
+          colegio_id: colegioSeleccionado && inputInstitucion.value === `${colegioSeleccionado.nombre} — Local ${colegioSeleccionado.codigo_local}` ? colegioSeleccionado.id : colegioGuardadoId,
+          grado: document.getElementById('grado').value,
+          seccion: document.getElementById('seccion').value,
+          cantidad_estudiantes: document.getElementById('cantidad').value,
+          docentes: document.getElementById('docentes').value
+        }) });
+        document.getElementById('exito').textContent = 'Gracias. Los datos de tu grupo fueron registrados.';
+        document.getElementById('boton').textContent = 'Actualizar datos';
+      } catch (err) { error.textContent = err.message; }
+    });
+    cargar();
+  </script>
+</body>
+</html>

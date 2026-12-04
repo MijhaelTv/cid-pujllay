@@ -1,0 +1,10 @@
+const {Router}=require('express');
+const {requerirLogin,requerirRol}=require('../middlewares/auth');
+const controller=require('../controllers/colegioController');
+const router=Router();
+router.use(requerirLogin,requerirRol('encargada'));
+router.get('/',controller.listar);
+router.get('/:id/grados',controller.idValido,controller.grados);
+router.get('/grados/:id/estudiantes',controller.idValido,controller.estudiantes);
+router.get('/grados/:id/citas',controller.idValido,controller.citas);
+module.exports=router;

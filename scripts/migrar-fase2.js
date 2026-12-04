@@ -1,0 +1,1 @@
+const fs=require('fs'); const path=require('path'); const pool=require('../src/config/db'); (async()=>{try{await pool.query(fs.readFileSync(path.join(__dirname,'../db/migracion_fase2.sql'),'utf8')); console.log('Migración fase 2 completada');}catch(e){console.error(e);process.exitCode=1;}finally{await pool.end();}})();

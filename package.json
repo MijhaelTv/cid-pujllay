@@ -1,0 +1,37 @@
+{
+  "name": "permisos",
+  "version": "1.0.0",
+  "description": "Sistema web de permisos de uso de imagen y asistencia",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "db:init": "node scripts/init-db.js",
+    "usuario:crear": "node scripts/crear-usuario.js",
+    "db:migrar": "node scripts/migrar-v3.js",
+    "db:fase2": "node scripts/migrar-fase2.js",
+    "db:consulta": "node scripts/migrar-consulta.js",
+    "db:turnos": "node scripts/migrar-doble-turno.js",
+    "db:director": "node scripts/migrar-verificacion-director.js",
+    "db:limpieza:simular": "node scripts/limpiar-datos-vencidos.js",
+    "db:limpieza:aplicar": "node scripts/limpiar-datos-vencidos.js --apply",
+    "db:ugel": "node scripts/cargar-colegios-ugel.js",
+    "db:originales": "node scripts/migrar-originales.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "express-rate-limit": "^7.4.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "tesseract.js": "6.0.1",
+    "tesseract.js-core": "6.0.0",
+    "@tesseract.js-data/spa": "1.0.0",
+    "pdfjs-dist": "5.4.624"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citas</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin cid-panel-home cid-admin-unified">
+  <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
+  <nav id="nav"></nav>
+  <header class="panel-hero admin-sub-hero"><img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"><div class="panel-hero-copy"><span class="panel-kicker">CID PUJLLAY · ADMINISTRACIÓN</span><h1>Citas</h1></div></header>
+
+  <details>
+    <summary><strong>Nueva cita</strong> (para visitas coordinadas por teléfono o de superior y nocturno)</summary>
+    <form id="formulario">
+      <label>Fecha <input type="date" id="fecha" required></label>
+      <label>Nivel <select id="nivel" required></select></label>
+      <label>Turno <select id="turno"></select></label>
+      <label>Hora de inicio (si no usa turno) <input type="time" id="inicio"></label>
+      <label>Hora de fin <input type="time" id="fin"></label>
+      <label>Colegio (opcional) <input type="text" id="institucion" maxlength="150"></label>
+      <label>Docente (opcional) <input type="text" id="docente" maxlength="100"></label>
+      <label>Celular del docente <input type="tel" id="celular" maxlength="20"></label>
+      <button type="submit">Crear cita aceptada</button>
+    </form>
+  </details>
+  <p class="error" id="error"></p>
+
+  <div class="barra-semana">
+    <label>Mostrar
+      <select id="filtro">
+        <option value="">Todas</option>
+        <option value="solicitada">Por aceptar</option>
+        <option value="aprobada">Aceptadas</option>
+        <option value="rechazada">Rechazadas</option>
+        <option value="cancelada">Canceladas</option>
+      </select>
+    </label>
+  </div>
+  <table>
+    <thead><tr><th>Fecha</th><th>Horario</th><th>Colegio</th><th>Nivel</th><th>Estado</th><th>Permisos</th><th></th></tr></thead>
+    <tbody id="lista"></tbody>
+  </table>
+
+  <script src="/comun.js?v=6"></script>
+  <script>
+    barraNav('citas');
+    const error = document.getElementById('error');
+    const mostrarError = (m) => { error.textContent = m; };
+
+    async function cargarOpciones() {
+      const niveles = await api('/api/niveles');
+      const nivel = document.getElementById('nivel');
+      for (const n of niveles) {
+        const o = el('option', n.nombre + (n.requiere_autorizacion ? '' : ' (sin permisos)'));
+        o.value = n.id; nivel.appendChild(o);
+      }
+      const turnos = await api('/api/configuracion/turnos');
+      const select = document.getElementById('turno');
+      const sin = el('option', 'Sin turno (escribir horas)'); sin.value = ''; select.appendChild(sin);
+      for (const t of turnos.filter((x) => x.activo)) {
+        const o = el('option', t.nombre + ' (' + t.hora_inicio + ' a ' + t.hora_fin + ')');
+        o.value = t.id; select.appendChild(o);
+      }
+    }
+
+    let ultimaVista;
+    async function obtener(vigente, auto) {
+      const filtro = document.getElementById('filtro').value;
+      const citas = await api('/api/citas' + (filtro ? '?estado=' + filtro : ''));
+      if(!vigente() || filtro!==document.getElementById('filtro').value) return;
+      const vista=JSON.stringify([filtro,hoyLima(),citas]);
+      if(auto && vista===ultimaVista) return; ultimaVista=vista;
+      citas.sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0));
+      const lista = document.getElementById('lista');
+      lista.replaceChildren();
+      if (citas.length === 0) {
+        const fila = document.createElement('tr');
+        const td = celda('No hay citas'); td.colSpan = 7; td.className = 'vacio';
+        fila.appendChild(td); lista.appendChild(fila);
+      }
+      for (const c of citas) {
+        const fila = document.createElement('tr');
+        fila.appendChild(celda(nombreDia(c.fecha).slice(0, 3) + ' ' + fechaBonita(c.fecha)));
+        fila.appendChild(celda(textoHorario(c.hora_inicio, c.hora_fin) || '—'));
+        fila.appendChild(celda(c.institucion || '—'));
+        fila.appendChild(celda(c.nivel));
+        const tdEstado = document.createElement('td'); tdEstado.appendChild(insigniaEstado(c.estado, c.fecha)); fila.appendChild(tdEstado);
+        fila.appendChild(celda(c.requiere_autorizacion ? c.con_permiso + (c.declarados !== null ? ' / ' + c.declarados : '') : c.en_lista + ' en lista'));
+        const tdAbrir = document.createElement('td');
+        const a = el('a', 'Abrir'); a.classList.add('cid-abrir'); a.href = '/cita.html?id=' + c.id; tdAbrir.appendChild(a);
+        tdAbrir.appendChild(document.createTextNode(' '));
+        const borrar = el('button', 'Eliminar');
+        borrar.addEventListener('click', async () => {
+          if (!confirm('¿Eliminar esta cita? También se borrarán sus permisos y su lista.')) return;
+          try { await api('/api/citas/' + c.id, { method: 'DELETE' }); cargar(); } catch (e) { mostrarError(e.message); }
+        });
+        tdAbrir.appendChild(borrar);
+        fila.appendChild(tdAbrir);
+        lista.appendChild(fila);
+      }
+    }
+
+    const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>!editandoEn('#filtro')&&!seleccionandoTexto()});
+    document.getElementById('filtro').addEventListener('change', () => cargar().catch((e) => mostrarError(e.message)));
+    document.getElementById('formulario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.textContent = '';
+      try {
+        const creada = await api('/api/citas', { method: 'POST', body: JSON.stringify({
+          fecha: document.getElementById('fecha').value,
+          nivel_id: document.getElementById('nivel').value,
+          turno_id: document.getElementById('turno').value,
+          hora_inicio: document.getElementById('inicio').value,
+          hora_fin: document.getElementById('fin').value,
+          institucion: document.getElementById('institucion').value,
+          docente_nombre: document.getElementById('docente').value,
+          docente_celular: document.getElementById('celular').value
+        }) });
+        window.location.href = '/cita.html?id=' + creada.id;
+      } catch (err) { mostrarError(err.message); }
+    });
+    recargarAlVolver(() => cargar().catch(() => {}));
+    cargarOpciones().then(cargar).catch((e) => mostrarError(e.message));
+  </script>
+</body>
+</html>

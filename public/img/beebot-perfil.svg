@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 125" role="img" aria-label="BeeBot de perfil">
+<defs><linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffe767"/><stop offset="1" stop-color="#f3ae1e"/></linearGradient><linearGradient id="wing" x1="0" x2="1"><stop stop-color="#c9f6ff" stop-opacity=".95"/><stop offset="1" stop-color="#42b7f1" stop-opacity=".7"/></linearGradient></defs>
+<g stroke="#277fc4" stroke-width="3"><ellipse cx="67" cy="30" rx="18" ry="28" fill="url(#wing)" transform="rotate(-38 67 30)"/><ellipse cx="102" cy="25" rx="17" ry="27" fill="url(#wing)" transform="rotate(35 102 25)"/></g>
+<ellipse cx="86" cy="79" rx="74" ry="39" fill="url(#gold)" stroke="#8c6514" stroke-width="3"/>
+<path d="M48 48Q39 77 49 111" stroke="#292e39" stroke-width="17" fill="none"/><path d="M86 41Q77 75 85 116" stroke="#292e39" stroke-width="17" fill="none"/>
+<path d="M113 43Q145 46 156 73Q163 97 137 109" fill="url(#gold)" stroke="#8c6514" stroke-width="3"/>
+<ellipse cx="139" cy="68" rx="12" ry="14" fill="white"/><ellipse cx="144" cy="68" rx="5" ry="8" fill="#172b4d"/><circle cx="146" cy="65" r="2" fill="white"/>
+<path d="M141 93Q150 100 158 91" fill="none" stroke="#5b3b12" stroke-width="3" stroke-linecap="round"/>
+<circle cx="73" cy="49" r="7" fill="#de4444" stroke="#fff" stroke-width="2"/><circle cx="94" cy="47" r="7" fill="#49aa64" stroke="#fff" stroke-width="2"/><circle cx="114" cy="51" r="7" fill="#408fd9" stroke="#fff" stroke-width="2"/>
+<ellipse cx="50" cy="113" rx="14" ry="5" fill="#3c4047"/><ellipse cx="116" cy="113" rx="14" ry="5" fill="#3c4047"/>
+</svg>

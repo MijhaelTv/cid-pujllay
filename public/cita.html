@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cita</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin cid-panel-home cid-admin-unified">
+  <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
+  <nav id="nav"></nav>
+  <header class="panel-hero admin-sub-hero"><img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"><div class="panel-hero-copy"><span class="panel-kicker">CID PUJLLAY · ADMINISTRACIÓN</span><h1 id="titulo">Cita</h1></div></header>
+  <p id="estado"></p>
+  <p id="detalle" class="nota"></p>
+  <p id="director-resumen" class="nota"></p>
+  <p id="motivo" class="nota"></p>
+  <p class="error" id="error"></p>
+  <div id="decisiones"></div>
+
+  <section id="bloque-reprogramar" hidden>
+    <h2>Reprogramar</h2>
+    <form id="form-reprogramar">
+      <label>Nueva fecha <input type="date" id="nueva-fecha" required></label>
+      <p>Selecciona uno o ambos turnos para la nueva fecha:</p><div id="nuevos-turnos"></div>
+      <button type="submit">Cambiar fecha y turno</button>
+    </form>
+  </section>
+
+  <section id="bloque-enlaces" hidden>
+    <h2>Enlaces</h2>
+    <div class="enlace"><span>Docente</span><input type="text" id="enlace-docente" readonly><button data-copiar="enlace-docente">Copiar</button></div>
+    <div class="enlace"><span>Padres y apoderados</span><input type="text" id="enlace-permiso" readonly><button data-copiar="enlace-permiso">Copiar</button></div>
+    <div class="enlace"><span>Director(a)</span><input type="text" id="enlace-director" readonly><button data-copiar="enlace-director">Copiar</button></div>
+    <p><button id="copiar-mensaje">Copiar mensaje para el docente</button> <span class="nota" id="aviso-copiado"></span></p>
+    <p class="nota">Los enlaces dejan de funcionar el día siguiente a la visita.</p>
+  </section>
+
+  <section id="bloque-datos" hidden>
+    <h2>Datos del grupo</h2>
+    <p id="datos-docente" class="vacio"></p>
+    <p id="datos-director" class="vacio"></p>
+  </section>
+
+  <section>
+    <h2>Lista de estudiantes</h2>
+    <div id="lista"></div>
+  </section>
+
+  <section id="archivo-permisos" hidden><h2>Permisos de padres recibidos</h2><div id="permisos-recibidos"></div></section>
+  <script src="/comun.js?v=6"></script>
+  <script src="/citas-ui.js?v=5"></script>
+  <script src="/lista.js?v=5"></script>
+  <script>
+    barraNav('citas');
+    const id = new URLSearchParams(location.search).get('id');
+    const error = document.getElementById('error');
+    const mostrarError = (m) => { error.textContent = m; };
+    let datos = null;
+
+    async function cargarTurnos() {
+      const turnos = await api('/api/configuracion/turnos');
+      const select = document.getElementById('nuevos-turnos');
+      select.replaceChildren();
+      for (const t of turnos.filter((x) => x.activo)) {
+        const o = el('label'); const check = document.createElement('input'); check.type='checkbox'; check.name='nuevo-turno'; check.value=t.id; o.append(check, document.createTextNode(' '+t.nombre+' ('+t.hora_inicio+' a '+t.hora_fin+')')); select.appendChild(o);
+      }
+    }
+
+    let ultimaVista;
+    async function obtener(vigente, auto) {
+      const nuevos = await api('/api/citas/' + id);
+      if(!vigente()) return;
+      const vista=JSON.stringify([hoyLima(),nuevos]);
+      if(auto && vista===ultimaVista) return; ultimaVista=vista;
+      if(!auto) error.textContent='';
+      datos = nuevos;
+      const c = datos.cita;
+      const horario = textoHorario(c.hora_inicio, c.hora_fin);
+      document.getElementById('titulo').textContent = (c.institucion || 'Colegio sin datos aún') + ' · ' + fechaBonita(c.fecha);
+
+      const estado = document.getElementById('estado');
+      estado.replaceChildren(insigniaEstado(c.estado, c.fecha));
+      document.getElementById('detalle').textContent =
+        'Nivel: ' + c.nivel + (horario ? ' · Horario: ' + horario : '') +
+        (c.docente_nombre ? ' · Docente: ' + c.docente_nombre + (c.docente_celular ? ' (' + formatoCelular(c.docente_celular) + ')' : '') : '') +
+        (c.requiere_autorizacion ? '' : ' · Esta visita no usa permisos: agrega a los estudiantes que vienen.');
+      document.getElementById('motivo').textContent = c.motivo ? 'Motivo: ' + c.motivo : '';
+      document.getElementById('director-resumen').textContent = 'Director(a): ' + (datos.director?.director_nombre || c.director_nombre || 'Pendiente de registrar');
+
+      const dec = document.getElementById('decisiones');
+      dec.replaceChildren(botonesCita(c, cargar, mostrarError, { conAbrir: false }));
+
+      const viva = c.estado === 'solicitada' || c.estado === 'aprobada';
+      document.getElementById('bloque-reprogramar').hidden = !viva;
+      document.getElementById('nueva-fecha').defaultValue = c.fecha;
+      document.getElementById('nueva-fecha').value = c.fecha;
+      document.querySelectorAll('input[name="nuevo-turno"]').forEach(x => { x.defaultChecked = (c.turno_ids || [c.turno_id]).includes(Number(x.value)); x.checked = x.defaultChecked; });
+
+      document.getElementById('bloque-enlaces').hidden = !datos.enlaces || !viva;
+      if (datos.enlaces) {
+        document.getElementById('enlace-docente').value = datos.enlaces.docente;
+        document.getElementById('enlace-permiso').value = datos.enlaces.permiso;
+        document.getElementById('enlace-director').value = datos.enlaces.director;
+      }
+
+      document.getElementById('bloque-datos').hidden = !c.requiere_autorizacion;
+      const d = datos.docente;
+      document.getElementById('datos-docente').textContent = d
+        ? 'Profesor responsable: ' + d.docentes + ' · ' + d.grado + ' ' + d.seccion + ' · ' + d.cantidad_estudiantes + ' estudiantes declarados'
+        : 'El docente todavía no completó el formulario del grupo.';
+      const dirEl = document.getElementById('datos-director');
+      dirEl.replaceChildren();
+      if (datos.director) {
+        dirEl.className = '';
+        dirEl.appendChild(document.createTextNode('Director(a): ' + datos.director.director_nombre + ' '));
+        const punto = el('a', '●', 'punto-verde');
+        punto.title = 'Ver el permiso firmado';
+        punto.href = '/permiso-ver.html?cita=' + id + '&tipo=director';
+        dirEl.appendChild(punto);
+        dirEl.appendChild(el('span', ' Permiso recibido correctamente'));
+      } else {
+        dirEl.className = 'vacio';
+        dirEl.textContent = 'El director o directora todavía no firmó su permiso.';
+      }
+
+      document.getElementById('archivo-permisos').hidden = !c.requiere_autorizacion;
+      const archivos = document.getElementById('permisos-recibidos'); archivos.replaceChildren();
+      if(!datos.permisos.length) archivos.append(el('p','Todavía no se recibieron permisos.'));
+      for (const p of datos.permisos) {
+        const fila = el('p',p.estudiante_nombre+' · '+(p.autoriza===true?'AUTORIZO':p.autoriza===false?'NO AUTORIZO':'Decisión sin registro')+' · ');
+        const ver = el('a','Ver permiso'); ver.href='/permiso-ver.html?cita='+encodeURIComponent(id)+'&id='+encodeURIComponent(p.id); fila.append(ver);
+        if(p.tiene_original){const original=el('a','Descargar original'); original.href='/api/citas/'+encodeURIComponent(id)+'/permisos/'+encodeURIComponent(p.id)+'/original'; fila.append(document.createTextNode(' · '),original);}
+        archivos.append(fila);
+      }
+      dibujarLista(document.getElementById('lista'), id, datos, () => cargar().catch((e) => mostrarError(e.message)), mostrarError);
+    }
+
+    let opcionesListas=false;
+    const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>opcionesListas&&!editandoEn('input,select,textarea')&&!formularioConBorrador('#form-reprogramar input, #lista .entrada-nombre')&&!seleccionandoTexto()});
+    const avisar = (m) => { document.getElementById('aviso-copiado').textContent = m; };
+    document.querySelectorAll('[data-copiar]').forEach((b) => {
+      b.addEventListener('click', () => copiarTexto(document.getElementById(b.dataset.copiar).value, avisar));
+    });
+    document.getElementById('copiar-mensaje').addEventListener('click', () =>
+      copiarTexto(mensajeParaDocente(datos.cita, datos.enlaces), () => avisar('Mensaje copiado')));
+
+    document.getElementById('form-reprogramar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/citas/' + id, { method: 'PATCH', body: JSON.stringify({
+          fecha: document.getElementById('nueva-fecha').value,
+          turno_ids: [...document.querySelectorAll('input[name="nuevo-turno"]:checked')].map(x=>Number(x.value))
+        }) });
+        cargar();
+      } catch (err) { mostrarError(err.message); }
+    });
+
+    // Actualiza la lista cuando llegan permisos, sin perder la edición de formularios.
+    recargarAlVolver(() => cargar().catch(() => {}));
+    cargarTurnos().then(()=>{opcionesListas=true;return cargar();}).catch((e) => mostrarError(e.message));
+  </script>
+</body>
+</html>

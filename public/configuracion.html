@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Configuración</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin">
+  <nav id="nav"></nav>
+  <h1><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Configuración</h1>
+  <p class="error" id="error"></p>
+  <p class="exito" id="exito"></p>
+
+  <section>
+    <h2>WhatsApp de la encargada</h2>
+    <p class="nota">Los docentes verán un botón para escribirte a este número.</p>
+    <form id="form-whatsapp">
+      <label>Número (9 dígitos) <input type="tel" id="whatsapp" maxlength="20" placeholder="987 654 321"></label>
+      <button type="submit">Guardar</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Turnos y cupos</h2>
+    <p class="nota">El cupo es cuántas visitas caben a la vez en ese turno. Un turno desactivado ya no se ofrece al reservar.</p>
+    <table>
+      <thead><tr><th>Nombre</th><th>Inicio</th><th>Fin</th><th>Cupo</th><th>Activo</th><th></th></tr></thead>
+      <tbody id="turnos"></tbody>
+    </table>
+    <form id="form-turno">
+      <label>Nombre <input type="text" id="t-nombre" maxlength="60" required></label>
+      <label>Inicio <input type="time" id="t-inicio" required></label>
+      <label>Fin <input type="time" id="t-fin" required></label>
+      <label>Cupo <input type="number" id="t-cupo" min="1" max="20" value="1" required></label>
+      <button type="submit">Agregar turno</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Días sin visitas</h2>
+    <p class="nota">Feriados u otros días en que no se reciben reservas (sábado y domingo ya están excluidos).</p>
+    <table>
+      <thead><tr><th>Fecha</th><th>Motivo</th><th></th></tr></thead>
+      <tbody id="bloqueos"></tbody>
+    </table>
+    <form id="form-bloqueo">
+      <label>Fecha <input type="date" id="b-fecha" required></label>
+      <label>Motivo <input type="text" id="b-motivo" maxlength="100"></label>
+      <button type="submit">Bloquear día</button>
+    </form>
+  </section>
+
+  <script src="/comun.js?v=6"></script>
+  <script>
+    barraNav('configuracion');
+    const error = document.getElementById('error');
+    const exito = document.getElementById('exito');
+    const mostrarError = (m) => { exito.textContent = ''; error.textContent = m; };
+    const mostrarExito = (m) => { error.textContent = ''; exito.textContent = m; };
+
+    function campo(tipo, valor, extra = {}) {
+      const i = document.createElement('input');
+      i.type = tipo; i.value = valor;
+      Object.assign(i, extra);
+      return i;
+    }
+
+    async function cargarWhatsapp() {
+      const r = await api('/api/configuracion/whatsapp');
+      document.getElementById('whatsapp').value = r.numero ? formatoCelular(r.numero) : '';
+    }
+
+    async function cargarTurnos() {
+      const turnos = await api('/api/configuracion/turnos');
+      const cuerpo = document.getElementById('turnos');
+      cuerpo.replaceChildren();
+      for (const t of turnos) {
+        const fila = document.createElement('tr');
+        const nombre = campo('text', t.nombre, { maxLength: 60 });
+        const inicio = campo('time', t.hora_inicio);
+        const fin = campo('time', t.hora_fin);
+        const cupo = campo('number', t.cupo, { min: 1, max: 20 });
+        const activo = campo('checkbox', '', { checked: t.activo });
+        for (const x of [nombre, inicio, fin, cupo, activo]) { const td = document.createElement('td'); td.appendChild(x); fila.appendChild(td); }
+        const acciones = document.createElement('td');
+        const guardar = el('button', 'Guardar');
+        guardar.addEventListener('click', async () => {
+          try {
+            await api('/api/configuracion/turnos/' + t.id, { method: 'PUT', body: JSON.stringify({
+              nombre: nombre.value, hora_inicio: inicio.value, hora_fin: fin.value, cupo: cupo.value, activo: activo.checked }) });
+            mostrarExito('Turno guardado'); cargarTurnos();
+          } catch (e) { mostrarError(e.message); }
+        });
+        const borrar = el('button', 'Eliminar');
+        borrar.addEventListener('click', async () => {
+          if (!confirm('¿Eliminar este turno? Las citas ya hechas conservan su horario.')) return;
+          try { await api('/api/configuracion/turnos/' + t.id, { method: 'DELETE' }); cargarTurnos(); }
+          catch (e) { mostrarError(e.message); }
+        });
+        acciones.appendChild(guardar); acciones.appendChild(document.createTextNode(' ')); acciones.appendChild(borrar);
+        fila.appendChild(acciones);
+        cuerpo.appendChild(fila);
+      }
+    }
+
+    async function cargarBloqueos() {
+      const bloqueos = await api('/api/configuracion/bloqueos');
+      const cuerpo = document.getElementById('bloqueos');
+      cuerpo.replaceChildren();
+      if (bloqueos.length === 0) {
+        const fila = document.createElement('tr');
+        const td = celda('No hay días bloqueados'); td.colSpan = 3; td.className = 'vacio';
+        fila.appendChild(td); cuerpo.appendChild(fila);
+      }
+      for (const b of bloqueos) {
+        const fila = document.createElement('tr');
+        fila.appendChild(celda(fechaBonita(b.fecha)));
+        fila.appendChild(celda(b.motivo || '—'));
+        const td = document.createElement('td');
+        const quitar = el('button', 'Quitar');
+        quitar.addEventListener('click', async () => {
+          try { await api('/api/configuracion/bloqueos/' + b.fecha, { method: 'DELETE' }); cargarBloqueos(); }
+          catch (e) { mostrarError(e.message); }
+        });
+        td.appendChild(quitar); fila.appendChild(td); cuerpo.appendChild(fila);
+      }
+    }
+
+    document.getElementById('form-whatsapp').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/configuracion/whatsapp', { method: 'PUT', body: JSON.stringify({ numero: document.getElementById('whatsapp').value }) });
+        mostrarExito('Número guardado'); cargarWhatsapp();
+      } catch (err) { mostrarError(err.message); }
+    });
+    document.getElementById('form-turno').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/configuracion/turnos', { method: 'POST', body: JSON.stringify({
+          nombre: document.getElementById('t-nombre').value, hora_inicio: document.getElementById('t-inicio').value,
+          hora_fin: document.getElementById('t-fin').value, cupo: document.getElementById('t-cupo').value }) });
+        e.target.reset(); mostrarExito('Turno agregado'); cargarTurnos();
+      } catch (err) { mostrarError(err.message); }
+    });
+    document.getElementById('form-bloqueo').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await api('/api/configuracion/bloqueos', { method: 'POST', body: JSON.stringify({
+          fecha: document.getElementById('b-fecha').value, motivo: document.getElementById('b-motivo').value }) });
+        e.target.reset(); mostrarExito('Día bloqueado'); cargarBloqueos();
+      } catch (err) { mostrarError(err.message); }
+    });
+
+    recargarAlVolver(() => { cargarWhatsapp(); cargarTurnos(); cargarBloqueos(); });
+    Promise.all([cargarWhatsapp(), cargarTurnos(), cargarBloqueos()]).catch((e) => mostrarError(e.message));
+  </script>
+</body>
+</html>

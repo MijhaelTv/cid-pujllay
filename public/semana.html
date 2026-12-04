@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Citas de la semana</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin cid-panel-home cid-admin-unified">
+  <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
+  <nav id="nav"></nav>
+  <header class="panel-hero admin-sub-hero"><img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"><div class="panel-hero-copy"><span class="panel-kicker">CID PUJLLAY · ADMINISTRACIÓN</span><h1>Citas de la semana</h1></div></header>
+  <div class="barra-semana">
+    <button id="anterior">← Semana anterior</button>
+    <strong id="rango"></strong>
+    <button id="siguiente">Semana siguiente →</button>
+    <button id="hoy">Esta semana</button>
+  </div>
+  <p id="aviso-pendientes"></p>
+  <p class="error" id="error"></p>
+  <div class="semana" id="semana"></div>
+
+  <script src="/comun.js?v=6"></script>
+  <script src="/citas-ui.js?v=5"></script>
+  <script>
+    barraNav('semana');
+    const error = document.getElementById('error');
+    const mostrarError = (m) => { error.textContent = m; };
+    let lunes = lunesDe(new URLSearchParams(location.search).get('fecha') || hoyLima());
+
+    let ultimaVista;
+    async function obtener(vigente, auto) {
+      const inicio = lunes;
+      const viernes = sumarDias(lunes, 4);
+      document.getElementById('rango').textContent = fechaBonita(lunes) + ' al ' + fechaBonita(viernes);
+      const citas = (await api('/api/citas?desde=' + lunes + '&hasta=' + viernes))
+        .filter((c) => c.estado === 'solicitada' || c.estado === 'aprobada');
+
+      if (!vigente() || inicio !== lunes) return;
+      const vista=JSON.stringify([inicio,hoyLima(),citas]);
+      if(auto && vista===ultimaVista) return; ultimaVista=vista;
+      if(!auto) error.textContent='';
+      const pend = citas.filter((c) => c.estado === 'solicitada').length;
+      document.getElementById('aviso-pendientes').textContent = pend > 0
+        ? 'Hay ' + pend + ' solicitud(es) por aceptar esta semana.' : '';
+
+      const cont = document.getElementById('semana');
+      cont.replaceChildren();
+      for (let i = 0; i < 5; i++) {
+        const fecha = sumarDias(lunes, i);
+        const col = el('div', null, 'columna-dia');
+        const titulo = el('h2', nombreDia(fecha) + ' ' + fechaBonita(fecha).slice(0, 5), fecha === hoyLima() ? 'hoy' : '');
+        col.appendChild(titulo);
+        const delDia = citas.filter((c) => c.fecha === fecha);
+        if (delDia.length === 0) col.appendChild(el('p', 'Sin citas', 'vacio mini'));
+        for (const c of delDia) col.appendChild(tarjetaCita(c, cargar, mostrarError));
+        cont.appendChild(col);
+      }
+    }
+
+    const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>!seleccionandoTexto()});
+    document.getElementById('anterior').addEventListener('click', () => { lunes = sumarDias(lunes, -7); cargar().catch((e) => mostrarError(e.message)); });
+    document.getElementById('siguiente').addEventListener('click', () => { lunes = sumarDias(lunes, 7); cargar().catch((e) => mostrarError(e.message)); });
+    document.getElementById('hoy').addEventListener('click', () => { lunes = lunesDe(hoyLima()); cargar().catch((e) => mostrarError(e.message)); });
+    recargarAlVolver(() => cargar().catch(() => {}));
+    cargar().catch((e) => mostrarError(e.message));
+  </script>
+</body>
+</html>

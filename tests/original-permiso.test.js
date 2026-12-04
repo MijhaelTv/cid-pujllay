@@ -1,0 +1,11 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {validarOriginal,encabezadosOriginal,MAX}=require('../src/utils/original-permiso');
+const original=(hex,confirmado=true)=>({base64:Buffer.from(hex,'hex').toString('base64'),confirmado});
+test('permiso virtual sin archivo sigue permitido',()=>assert.deepEqual(validarOriginal(null),{bytes:null,tipo:null}));
+for(const [hex,tipo] of [['255044462d312e37','application/pdf'],['ffd8ff0000','image/jpeg'],['89504e470d0a1a0a00','image/png']]) test('conserva bytes y detecta '+tipo,()=>{const r=validarOriginal(original(hex));assert.equal(r.tipo,tipo);assert.equal(r.bytes.toString('hex'),hex);});
+test('requiere confirmación explícita',()=>assert.throws(()=>validarOriginal(original('255044462d',false))));
+test('rechaza formato ajeno aunque sea base64 válido',()=>assert.throws(()=>validarOriginal(original('3c68746d6c3e'))));
+test('rechaza base64 inválido y no canónico',()=>{for(const base64 of ['!@#$','abc','Zg=A','/9j/AA=',''])assert.throws(()=>validarOriginal({base64,confirmado:true}));});
+test('rechaza archivo mayor de 15 MiB',()=>assert.throws(()=>validarOriginal({base64:'A'.repeat(Math.ceil((MAX+1)/3)*4),confirmado:true})));
+test('descarga no ejecutable en origen y sin cache',()=>{const h=encabezadosOriginal('application/pdf');assert.equal(h['Content-Type'],'application/octet-stream');assert.match(h['Content-Disposition'],/^attachment;/);assert.match(h['Cache-Control'],/no-store/);assert.equal(h['X-Content-Type-Options'],'nosniff');assert.throws(()=>encabezadosOriginal('text/html'));});

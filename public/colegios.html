@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   Lista de colegios
+  </title>
+  <link href="/estilos.css" rel="stylesheet"/>
+  <style>
+   .item-colegio{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:transparent;cursor:pointer}.item-colegio:hover{background:#eaf2ff;color:#111827}.detalle-colegio{margin:12px 0 20px 16px;padding-left:14px;border-left:3px solid #94a3b8}.miniinfo{font-size:.9em;opacity:.8}
+    .colegio-busqueda{position:relative!important;z-index:30!important;max-width:660px;isolation:isolate;overflow:visible!important}.colegio-busqueda input{width:100%;padding-right:3rem;color:#172b4d!important;background:#fff!important;-webkit-text-fill-color:#172b4d!important}.colegio-busqueda input::placeholder{color:#64748b!important;opacity:1}.colegio-busqueda>button{position:absolute;right:6px;top:5px;width:38px;padding:7px;background:transparent;border:0;color:#0647a8;cursor:pointer}
+    #sugerencias-colegios{position:absolute;z-index:1000!important;top:100%;left:0;right:0;max-height:250px;overflow-y:auto;background:white;border:1px solid #b8c7db;box-shadow:0 10px 25px #1234;border-radius:10px}
+    #sugerencias-colegios button{display:block;width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #e2e8f0;padding:10px;cursor:pointer;color:#172b4d!important;-webkit-text-fill-color:#172b4d!important;font-weight:500}
+    #sugerencias-colegios button:hover,#sugerencias-colegios button:focus{background:#e7f0ff}
+    body.cid-admin-unified #lista,body.cid-admin-unified #resumen-colegios{position:relative;z-index:1}
+    /* Texto de la lista de colegios y sus detalles: negro legible */
+    body.cid-admin-unified #lista .item-colegio,
+    body.cid-admin-unified #lista .detalle-colegio,
+    body.cid-admin-unified #lista .detalle-colegio p,
+    body.cid-admin-unified #lista .detalle-colegio h3,
+    body.cid-admin-unified #lista .detalle-colegio h4,
+    body.cid-admin-unified #lista .detalle-colegio td,
+    body.cid-admin-unified #lista .detalle-colegio th {color:#111111!important;-webkit-text-fill-color:#111111!important;}
+    body.cid-admin-unified #lista .item-colegio {background:#ffffff;color:#111111!important;}
+    body.cid-admin-unified #lista .item-colegio:hover,
+    body.cid-admin-unified #lista .item-colegio:focus {background:#eaf2ff;color:#111111!important;}
+    /* Enlace Abrir: contraste legible en reposo, hover y foco */
+    body.cid-admin-unified #lista .abrir-detalle-cita{display:inline-block;padding:8px 14px;margin:8px 0;border:1px solid #0647a8;border-radius:9px;background:#ffffff!important;color:#111111!important;-webkit-text-fill-color:#111111!important;font-weight:700;text-decoration:none;transition:background .2s ease,border-color .2s ease}
+    body.cid-admin-unified #lista .abrir-detalle-cita:hover,
+    body.cid-admin-unified #lista .abrir-detalle-cita:focus-visible{background:#dbeafe!important;color:#111111!important;-webkit-text-fill-color:#111111!important;border-color:#0647a8;outline-offset:2px}
+    .paginacion-colegios{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px auto}
+    .paginacion-colegios button{width:auto;padding:8px 16px}.paginacion-colegios button:disabled{opacity:.45;cursor:not-allowed}
+  </style>
+   <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+ <body class="cid-admin cid-panel-home cid-admin-unified">
+  <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
+  <nav id="nav">
+  </nav>
+  <header class="panel-hero admin-sub-hero"><img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"><div class="panel-hero-copy"><span class="panel-kicker">CID PUJLLAY · ADMINISTRACIÓN</span><h1>Lista de colegios</h1></div></header>
+  <p>
+   Selecciona un colegio para ver su director y sus grados. Abre un grado para consultar sus estudiantes y citas.
+  </p>
+  <label for="buscar">
+   Buscar colegio
+  </label>
+  <div class="colegio-busqueda">
+    <input id="buscar" placeholder="Busca por nombre o código de local" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias-colegios"/>
+    <button type="button" id="mostrar-sugerencias" aria-label="Mostrar colegios">▾</button>
+    <div id="sugerencias-colegios" role="listbox" hidden></div>
+  </div>
+  <p id="resumen-colegios" class="miniinfo" aria-live="polite"></p>
+  <p class="error" id="error">
+  </p>
+  <div id="lista">
+  </div>
+  <nav id="paginacion-colegios" class="paginacion-colegios" aria-label="Páginas de colegios"></nav>
+  <script src="/comun.js?v=6">
+  </script>
+  <script>
+   barraNav('colegios');
+   let datos=[],pagina=1;const TAM=10;
+   const abiertos=new Set(); let detalles=new Map(),ultimaVista,revision=0;
+   function cambiar(clave){if(abiertos.has(clave)){abiertos.delete(clave);for(const k of abiertos)if(k.startsWith(clave+'/'))abiertos.delete(k);}else abiertos.add(clave);revision++;render();cargar().catch(e=>error.textContent=e.message);}
+   async function obtener(vigente,auto){
+     const version=revision, q=normalizar(buscar.value), paginaActual=pagina;
+     const colegios=await api('/api/colegios');
+     const encontrados=colegios.filter(c=>!q||normalizar(c.nombre).includes(q)||normalizar(c.codigo_local).includes(q));
+     const pag=Math.min(paginaActual,Math.max(1,Math.ceil(encontrados.length/TAM)));
+     const visibles=encontrados.slice((pag-1)*TAM,pag*TAM), mapa=new Map();
+     await Promise.all(visibles.map(async c=>{
+       const k='c'+c.id;if(!abiertos.has(k))return;
+       const grados=await api('/api/colegios/'+c.id+'/grados');mapa.set(k,grados);
+       await Promise.all(grados.map(async g=>{
+         const kg=k+'/g'+g.id;if(!abiertos.has(kg))return;
+         const [est,citas]=await Promise.all([api('/api/colegios/grados/'+g.id+'/estudiantes'),api('/api/colegios/grados/'+g.id+'/citas')]);mapa.set(kg,{est,citas});
+         await Promise.all(citas.map(async ci=>{const kc=kg+'/v'+ci.id;if(abiertos.has(kc))mapa.set(kc,await api('/api/citas/'+ci.id));}));
+       }));
+     }));
+     if(!vigente()||version!==revision||paginaActual!==pagina||q!==normalizar(buscar.value))return;
+     const vista=JSON.stringify([colegios,[...mapa].sort(([a],[b])=>a.localeCompare(b))]);
+     if(auto&&vista===ultimaVista)return;ultimaVista=vista;datos=colegios;detalles=mapa;render();
+   }
+   const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>!editandoEn('#buscar')&&sugerencias.hidden&&!seleccionandoTexto()});
+   const lista=document.getElementById('lista'),error=document.getElementById('error');
+   const buscar=document.getElementById('buscar'),sugerencias=document.getElementById('sugerencias-colegios');
+   const paginacion=document.getElementById('paginacion-colegios');
+   function boton(t){const b=el('button',t,'item-colegio');b.type='button';return b;}
+   function linea(dest,texto){dest.appendChild(el('p',texto,'miniinfo'));}
+   function normalizar(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es-PE').replace(/[^a-z0-9]/g,'');}
+   function filtrar(){const q=normalizar(buscar.value);return datos.filter(c=>!q||normalizar(c.nombre).includes(q)||normalizar(c.codigo_local).includes(q));}
+   function cerrarSugerencias(){sugerencias.hidden=true;buscar.setAttribute('aria-expanded','false');}
+   function sugerir(){const q=normalizar(buscar.value);sugerencias.replaceChildren();if(!q){cerrarSugerencias();return;}
+     for(const c of filtrar().slice(0,8)){const b=el('button',c.nombre+(c.codigo_local?' · Local '+c.codigo_local:''));b.type='button';b.setAttribute('role','option');b.onclick=()=>{buscar.value=c.nombre;pagina=1;revision++;cerrarSugerencias();render();cargar().catch(e=>error.textContent=e.message);};sugerencias.appendChild(b);}
+     sugerencias.hidden=!sugerencias.childElementCount;buscar.setAttribute('aria-expanded',String(!sugerencias.hidden));
+   }
+   function render(){lista.replaceChildren();paginacion.replaceChildren();const encontrados=filtrar();
+     const paginas=Math.max(1,Math.ceil(encontrados.length/TAM));pagina=Math.min(pagina,paginas);
+     const visibles=encontrados.slice((pagina-1)*TAM,pagina*TAM);
+     document.getElementById('resumen-colegios').textContent=encontrados.length?`Mostrando ${((pagina-1)*TAM)+1}–${Math.min(pagina*TAM,encontrados.length)} de ${encontrados.length} colegios. Los que tienen actividad reciente aparecen primero.`:'No se encontraron colegios.';
+     if(!encontrados.length)linea(lista,'No se encontraron colegios.');
+     for(const c of visibles){
+       const k='c'+c.id,b=boton(c.nombre+(c.codigo_local?' · Local '+c.codigo_local:'')+' · '+c.grados+' grado(s)');
+       b.setAttribute('aria-expanded',String(abiertos.has(k)));b.onclick=()=>cambiar(k);lista.appendChild(b);
+       if(!abiertos.has(k))continue;
+       const cont=el('div',null,'detalle-colegio');lista.appendChild(cont);
+       linea(cont,'Director: '+(c.director_nombre||'Pendiente de permiso del director'));
+       const grados=detalles.get(k);if(!grados){linea(cont,'Cargando grados…');continue;}
+       if(!grados.length)linea(cont,'Todavía no hay grados registrados.');
+       for(const g of grados){
+         const kg=k+'/g'+g.id,bg=boton(g.grado+' - '+g.seccion+' · '+g.estudiantes+' estudiante(s) · '+g.citas_proximas+' cita(s) próxima(s)');
+         bg.setAttribute('aria-expanded',String(abiertos.has(kg)));bg.onclick=()=>cambiar(kg);cont.appendChild(bg);
+         if(!abiertos.has(kg))continue;
+         const detalle=el('div',null,'detalle-colegio');cont.appendChild(detalle);
+         const grupo=detalles.get(kg);if(!grupo){linea(detalle,'Cargando estudiantes y citas…');continue;}
+         const {est,citas}=grupo;
+         detalle.appendChild(el('h3','Citas del grado'));
+         if(!citas.length)linea(detalle,'Sin citas registradas. Los permisos solo se muestran para una visita específica.');
+         for(const ci of citas){
+           const kc=kg+'/v'+ci.id,bc=boton(ci.fecha+' · '+ci.estado+' · '+(ci.hora||'Sin hora')+' — Ver alumnos y permisos');
+           bc.setAttribute('aria-expanded',String(abiertos.has(kc)));bc.onclick=()=>cambiar(kc);detalle.appendChild(bc);
+           if(!abiertos.has(kc))continue;
+           const participantes=el('div',null,'detalle-colegio');detalle.appendChild(participantes);
+           const d=detalles.get(kc);if(!d){linea(participantes,'Cargando permisos…');continue;}
+           participantes.appendChild(el('h4','Lista de alumnos · '+ci.fecha));
+           linea(participantes,'Profesor responsable: '+(d.docente?.docentes||'Pendiente de formulario'));
+           linea(participantes,'Director: '+(d.director?.director_nombre||'Pendiente de permiso')+' · '+(d.director?'Permiso recibido':'Permiso pendiente'));
+           const tabla=document.createElement('table'),tr=document.createElement('tr');
+           for(const titulo of ['Estudiante','Permiso de uso de imagen'])tr.appendChild(el('th',titulo));
+           const th=document.createElement('thead');th.appendChild(tr);tabla.appendChild(th);
+           const tbody=document.createElement('tbody');tabla.appendChild(tbody);
+           if(!d.asistentes.length)linea(participantes,'No hay alumnos registrados para esta visita.');
+           for(const a of d.asistentes){const fila=document.createElement('tr');fila.appendChild(el('td',a.nombre));const cel=el('td');
+             if(d.cita.requiere_autorizacion&&a.permiso_id){const enlace=el('a','Ver permiso · '+(a.autoriza===true?'AUTORIZO':a.autoriza===false?'NO AUTORIZO':'Decisión sin registro'),a.autoriza===true?'punto-verde':'');enlace.href='/permiso-ver.html?cita='+encodeURIComponent(ci.id)+'&id='+encodeURIComponent(a.permiso_id);enlace.title='Visualizar permiso firmado de '+a.nombre;cel.appendChild(enlace);}
+             else{cel.textContent=d.cita.requiere_autorizacion?'Sin permiso':'No requiere permiso';cel.className='vacio';}
+             fila.appendChild(cel);tbody.appendChild(fila);
+           }
+           const total=Number(d.docente?.cantidad_estudiantes)||0;
+           for(let i=d.asistentes.length;i<total;i++){const fila=document.createElement('tr');fila.appendChild(el('td','Alumno pendiente de permiso'));fila.appendChild(el('td','Sin permiso'));tbody.appendChild(fila);}
+           participantes.appendChild(tabla);const abrir=el('a','Abrir detalle completo de la cita','abrir-detalle-cita');abrir.href='/cita.html?id='+encodeURIComponent(ci.id);participantes.appendChild(abrir);
+         }
+         detalle.appendChild(el('h3','Alumnos guardados en el grado'));
+         linea(detalle,'Este listado es histórico. Los permisos se consultan arriba, dentro de cada cita, y nunca se reutilizan.');
+         if(!est.length)linea(detalle,'No hay estudiantes registrados.');for(const a of est)linea(detalle,a.nombre+' · '+a.anio);
+       }
+     }
+     if(paginas>1){const anterior=el('button','← Anterior');anterior.disabled=pagina===1;anterior.onclick=()=>{pagina--;revision++;render();cargar().catch(e=>error.textContent=e.message);};
+       const indicador=el('span',`Página ${pagina} de ${paginas}`);const siguiente=el('button','Siguiente →');siguiente.disabled=pagina===paginas;siguiente.onclick=()=>{pagina++;revision++;render();cargar().catch(e=>error.textContent=e.message);};
+       paginacion.append(anterior,indicador,siguiente);}
+   }
+   buscar.addEventListener('input',()=>{pagina=1;revision++;render();sugerir();});
+   buscar.addEventListener('focus',sugerir);
+   document.getElementById('mostrar-sugerencias').onclick=()=>{buscar.focus();if(!sugerencias.hidden)cerrarSugerencias();else sugerir();};
+   document.addEventListener('click',e=>{if(!e.target.closest('.colegio-busqueda'))cerrarSugerencias();});
+   cargar().catch(e=>error.textContent=e.message);recargarAlVolver(()=>cargar().catch(()=>{}));
+
+  </script>
+ </body>
+</html>

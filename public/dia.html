@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cita del día</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+  <link rel="stylesheet" href="/admin-theme.css">
+</head>
+<body class="cid-admin cid-panel-home cid-admin-unified">
+  <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
+  <nav id="nav"></nav>
+  <header class="panel-hero admin-sub-hero"><img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"><div class="panel-hero-copy"><span class="panel-kicker">CID PUJLLAY · ADMINISTRACIÓN</span><h1>Citas del día</h1></div></header>
+  <div class="barra-semana">
+    <button id="anterior">←</button>
+    <input type="date" id="fecha">
+    <button id="siguiente">→</button>
+    <button id="hoy">Hoy</button>
+    <strong id="titulo-dia"></strong>
+  </div>
+  <p class="error" id="error"></p>
+  <div id="citas"></div>
+
+  <script src="/comun.js?v=6"></script>
+  <script src="/citas-ui.js?v=5"></script>
+  <script src="/lista.js?v=5"></script>
+  <script>
+    barraNav('dia');
+    const error = document.getElementById('error');
+    const mostrarError = (m) => { error.textContent = m; };
+    const campoFecha = document.getElementById('fecha');
+    campoFecha.value = new URLSearchParams(location.search).get('fecha') || hoyLima();
+
+    let ultimaVista;
+    async function obtener(vigente, auto) {
+      const fecha = campoFecha.value;
+      document.getElementById('titulo-dia').textContent = nombreDia(fecha) + ' ' + fechaBonita(fecha);
+      const citas = (await api('/api/citas?fecha=' + fecha))
+        .filter((c) => c.estado === 'solicitada' || c.estado === 'aprobada');
+      const detalles = await Promise.all(citas.map(c=>api('/api/citas/'+c.id)));
+      if(!vigente() || fecha!==campoFecha.value) return;
+      const vista=JSON.stringify([fecha,citas,detalles]);
+      if(auto && vista===ultimaVista) return; ultimaVista=vista;
+      if(!auto) error.textContent='';
+      const cont = document.getElementById('citas');
+      cont.replaceChildren();
+      if (citas.length === 0) { cont.appendChild(el('p', 'No hay citas para este día.', 'vacio')); return; }
+
+      for (const c of citas) {
+        const seccion = el('section', null, 'tarjeta' + (c.estado === 'solicitada' ? ' pendiente' : ''));
+        const [titulo, ...resto] = lineasCita(c);
+        seccion.appendChild(titulo);
+        seccion.appendChild(insigniaEstado(c.estado, c.fecha));
+        for (const p of resto) seccion.appendChild(p);
+        seccion.appendChild(botonesCita(c, cargar, mostrarError, { conAbrir: true }));
+        const lista = el('div');
+        seccion.appendChild(lista);
+        cont.appendChild(seccion);
+
+        const detalle = detalles[citas.indexOf(c)];
+        dibujarLista(lista, c.id, detalle, () => cargar().catch((e) => mostrarError(e.message)), mostrarError);
+      }
+    }
+
+    const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>!!campoFecha.value&&!editandoEn('input,select,textarea')&&!formularioConBorrador('#citas .entrada-nombre')&&!seleccionandoTexto()});
+    const ir = (nueva) => { campoFecha.value = nueva; cargar().catch((e) => mostrarError(e.message)); };
+    campoFecha.addEventListener('change', () => { if (campoFecha.value) ir(campoFecha.value); });
+    document.getElementById('anterior').addEventListener('click', () => ir(sumarDias(campoFecha.value, -1)));
+    document.getElementById('siguiente').addEventListener('click', () => ir(sumarDias(campoFecha.value, 1)));
+    document.getElementById('hoy').addEventListener('click', () => ir(hoyLima()));
+    recargarAlVolver(() => cargar().catch(() => {}));
+    cargar().catch((e) => mostrarError(e.message));
+  </script>
+</body>
+</html>

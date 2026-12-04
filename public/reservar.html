@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitar visita al CID Pujllay</title>
+  <link rel="stylesheet" href="/estilos.css">
+  <script src="/responsive.js" defer></script>
+</head>
+<body class="publica">
+  <h1><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Solicitar visita al CID Pujllay</h1>
+  <p class="nota">Elige la fecha y selecciona primer turno, segundo turno u horario completo para enviar tu solicitud. La encargada la revisará; cuando la acepte, podrás volver a esta página para ver el estado aprobado, completar el formulario del docente y copiar los enlaces para el director y los padres de familia. La encargada también puede comunicarse contigo por WhatsApp.</p>
+
+  <section class="tarjeta" style="margin-bottom:1.5rem">
+    <h2>¿Ya solicitaste una visita?</h2>
+    <p>Si cerraste la ventana, consulta tu solicitud con el código que recibiste y el celular registrado.</p>
+    <a class="boton" href="/consultar.html">Consultar mi solicitud</a>
+  </section>
+  <form id="formulario">
+    <label>Tu nombre completo <input type="text" id="docente" maxlength="100" required></label>
+    <label>Tu celular (WhatsApp) <input type="tel" id="celular" maxlength="20" placeholder="987 654 321" required></label>
+    <label>Nivel de tus estudiantes <select id="nivel" required></select></label>
+    <label>Fecha de la visita <input type="date" id="fecha" required></label>
+    <p id="mensaje-fecha" class="nota"></p>
+    <div id="turnos" class="turnos-lista"></div>
+    <button type="submit">Solicitar visita</button>
+  </form>
+  <p class="error" id="error"></p>
+
+  <script src="/comun.js?v=6"></script>
+  <script>
+    const error = document.getElementById('error');
+    const campoFecha = document.getElementById('fecha');
+    campoFecha.min = sumarDias(hoyLima(), 1);
+
+    async function cargarNiveles() {
+      const niveles = await api('/api/niveles');
+      const select = document.getElementById('nivel');
+      for (const n of niveles.filter((x) => x.requiere_autorizacion)) {
+        const o = el('option', n.nombre); o.value = n.id; select.appendChild(o);
+      }
+    }
+
+    let ultimaVista;
+    async function obtenerTurnos(vigente, auto) {
+      const cont = document.getElementById('turnos');
+      const aviso = document.getElementById('mensaje-fecha');
+      const fecha=campoFecha.value;
+      if (!fecha) {cont.replaceChildren();aviso.textContent='';ultimaVista=null;return;}
+      try {
+        const d = await api('/api/publico/disponibilidad?fecha=' + fecha);
+        if(!vigente() || fecha!==campoFecha.value) return;
+        const vista=JSON.stringify([fecha,d]);
+        if(auto && vista===ultimaVista) return;
+        const elegido=ultimaVista && JSON.parse(ultimaVista)[0]===fecha ? cont.querySelector('input:checked')?.value : null;
+        ultimaVista=vista;
+        cont.replaceChildren(); aviso.textContent='';
+        if (!d.disponible) { aviso.textContent = d.motivo; return; }
+        if (d.turnos.length === 0) { aviso.textContent = 'No hay turnos disponibles ese día.'; return; }
+        const turnos = [...d.turnos].sort((a, b) => String(a.hora_inicio).localeCompare(String(b.hora_inicio)));
+        const opciones = turnos.map((t, i) => ({
+          titulo: i === 0 ? 'Primer turno' : i === 1 ? 'Segundo turno' : 'Turno ' + (i + 1),
+          descripcion: t.hora_inicio + ' a ' + t.hora_fin,
+          ids: [Number(t.id)],
+          disponible: t.libres > 0
+        }));
+        if (turnos.length === 2) {
+          opciones.push({
+            titulo: 'Horario completo (ambos turnos)',
+            descripcion: turnos[0].hora_inicio + ' a ' + turnos[1].hora_fin,
+            ids: turnos.map(t => Number(t.id)),
+            disponible: turnos.every(t => t.libres > 0)
+          });
+        }
+        const titulo = el('p', 'Selecciona un horario para tu visita:');
+        titulo.className = 'turnos-titulo';
+        cont.appendChild(titulo);
+        for (const opcion of opciones) {
+          const etiqueta = el('label', null, 'turno-opcion' + (opcion.disponible ? '' : ' agotado'));
+          const radio = document.createElement('input');
+          radio.type = 'radio'; radio.name = 'horario';
+          radio.value = opcion.ids.join(',');
+          radio.disabled = !opcion.disponible;
+          radio.checked=opcion.disponible && radio.value===elegido;
+          etiqueta.appendChild(radio);
+          const contenido = document.createElement('span');
+          const nombre = el('strong', opcion.titulo);
+          const detalle = el('small', opcion.descripcion + (opcion.disponible ? '' : ' — sin disponibilidad'));
+          contenido.append(nombre, detalle);
+          etiqueta.appendChild(contenido);
+          cont.appendChild(etiqueta);
+        }
+      } catch (e) { if(!auto && fecha===campoFecha.value) {cont.replaceChildren();ultimaVista=null;aviso.textContent=e.message;} }
+    }
+
+    const cargarTurnos=cargaPeriodica(obtenerTurnos,{puedeActualizar:()=>!!campoFecha.value&&!editandoEn('#fecha')});
+    campoFecha.addEventListener('change', () => {document.getElementById('turnos').replaceChildren();cargarTurnos();});
+
+    document.getElementById('formulario').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.textContent = '';
+      const elegido = document.querySelector('input[name="horario"]:checked');
+      const elegidos = elegido ? elegido.value.split(',').map(Number) : [];
+      if (!elegidos.length) { error.textContent = 'Selecciona un horario para tu visita'; return; }
+      try {
+        const r = await api('/api/publico/reservas', { method: 'POST', body: JSON.stringify({
+          docente_nombre: document.getElementById('docente').value,
+          docente_celular: document.getElementById('celular').value,
+          nivel_id: document.getElementById('nivel').value,
+          fecha: campoFecha.value,
+          turno_ids: elegidos
+        }) });
+        localStorage.setItem('cid_codigo_'+r.token, r.codigo_consulta);
+        window.location.href = '/docente/' + r.token;
+      } catch (err) { error.textContent = err.message; cargarTurnos(); }
+    });
+
+    cargarNiveles().catch((e) => { error.textContent = e.message; });
+  </script>
+</body>
+</html>
