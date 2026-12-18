@@ -1,0 +1,37 @@
+:root {
+  --cid-blue: #0647a8;
+  --cid-blue-dark: #073474;
+  --cid-orange: #f5a623;
+  --cid-yellow: #f8d83a;
+  --cid-ink: #172b4d;
+  --cid-muted: #495d76;
+  --cid-bg: #edf4fc;
+  --cid-line: #d9e4f2;
+  --cid-white: #fff;
+  --cid-button-bg: #0647a8;
+  --cid-button-text: #fff;
+  --cid-button-hover-bg: #073474;
+  --cid-button-hover-text: #fff;
+  --cid-submit-bg: #f5a623;
+  --cid-submit-text: #172b4d;
+  --cid-submit-hover-bg: #e5960e;
+  --cid-submit-hover-text: #172b4d;
+  --cid-field-bg: #fff;
+  --cid-field-text: #172b4d;
+  --cid-field-border: #8296b1;
+  --cid-select-bg: #fff;
+  --cid-select-text: #172b4d;
+  --cid-select-border: #8296b1;
+  --cid-combo-bg: #fff;
+  --cid-combo-text: #172b4d;
+  --cid-combo-hover-bg: #eaf2ff;
+  --cid-combo-hover-text: #073474;
+  --cid-combo-toggle-bg: #eaf2ff;
+  --cid-combo-toggle-text: #0647a8;
+  --cid-nav-bg: #073474;
+  --cid-nav-text: #fff;
+  --cid-nav-active-bg: #f8d83a;
+  --cid-nav-active-text: #073474;
+  --cid-focus: #0647a8;
+  --cid-shadow: 0 10px 30px rgba(7,52,116,.10);
+}

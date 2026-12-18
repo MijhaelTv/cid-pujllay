@@ -110,14 +110,14 @@ function prepararOCRPermiso({selector, referencia, estado, formulario, firma, pa
   const panel=document.createElement('section');panel.id='ocr-zona-foto';panel.hidden=true;
   panel.innerHTML=`<h3>Reconocer un campo de la foto</h3><p>Elige el campo y arrastra sobre su texto escrito (sin la etiqueta impresa). Para DNI, selecciona solo los ocho dígitos.</p>
     <label for="ocr-zona-campo">Campo a reconocer</label><select id="ocr-zona-campo"></select>
-    <button type="button" id="ocr-zona-abrir">Seleccionar zona de la fotografía</button>
-    <div id="ocr-zona-editor" hidden><button type="button" id="ocr-zona-girar">Girar foto 90°</button>
+    <button class="btn" type="button" id="ocr-zona-abrir">Seleccionar zona de la fotografía</button>
+    <div id="ocr-zona-editor" hidden><button class="btn" type="button" id="ocr-zona-girar">Girar foto 90°</button>
     <canvas id="ocr-zona-canvas" aria-label="Arrastra para seleccionar el texto de un campo"></canvas>
     <p class="nota">Vista del recorte:</p><canvas id="ocr-zona-recorte"></canvas>
-    <button type="button" id="ocr-zona-leer" disabled>Reconocer solamente esta zona</button>
+    <button class="btn" type="button" id="ocr-zona-leer" disabled>Reconocer solamente esta zona</button>
     <p id="ocr-zona-estado" role="status" aria-live="polite"></p>
     <label for="ocr-zona-valor">Resultado editable</label><input id="ocr-zona-valor" autocomplete="off" disabled>
-    <button type="button" id="ocr-zona-aplicar" disabled>Aplicar este campo al formulario</button></div>`;
+    <button class="btn" type="button" id="ocr-zona-aplicar" disabled>Aplicar este campo al formulario</button></div>`;
   boton.after(panel);
   const get=id=>document.getElementById('ocr-zona-'+id);
   const campo=get('campo'), editor=get('editor'), lienzo=get('canvas'), mini=get('recorte'), leer=get('leer'), valor=get('valor'), guardar=get('aplicar'), msg=get('estado'), girar=get('girar');

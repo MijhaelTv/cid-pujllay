@@ -24,7 +24,7 @@ function dibujarLista(contenedor, citaId, datos, recargar, mostrarError) {
   entrada.className = 'entrada-nombre';
   etiqueta.appendChild(entrada);
   form.appendChild(etiqueta);
-  form.appendChild(el('button', 'Agregar'));
+  form.appendChild(el('button', 'Agregar', 'btn'));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     try {
@@ -69,7 +69,7 @@ function dibujarLista(contenedor, citaId, datos, recargar, mostrarError) {
     fila.appendChild(tdPermiso);
 
     const tdAccion = document.createElement('td');
-    const modificar = el('button', 'Modificar');
+    const modificar = el('button', 'Modificar', 'btn');
     modificar.addEventListener('click', async () => {
       const nuevo = prompt('Nuevo nombre del estudiante:', a.nombre);
       if (nuevo === null || nuevo.trim() === '' || nuevo.trim() === a.nombre) return;
@@ -78,7 +78,7 @@ function dibujarLista(contenedor, citaId, datos, recargar, mostrarError) {
         recargar();
       } catch (err) { mostrarError(err.message); }
     });
-    const eliminar = el('button', 'Eliminar');
+    const eliminar = el('button', 'Eliminar', 'btn btn-danger');
     eliminar.addEventListener('click', async () => {
       if (!confirm('¿Quitar a ' + a.nombre + ' de la lista?')) return;
       try { await api('/api/citas/' + citaId + '/asistentes/' + a.id, { method: 'DELETE' }); recargar(); }

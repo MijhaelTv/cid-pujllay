@@ -1,0 +1,64 @@
+body.cid-admin-unified #lista,body.cid-admin-unified #resumen-colegios {
+  position: relative;
+  z-index: 1;
+}
+
+.item-colegio {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px solid #8296b1;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--cid-ink);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.item-colegio:hover,.item-colegio:focus-visible,.item-colegio[aria-expanded=true] {
+  background: #eaf2ff;
+  color: #073474;
+}
+
+.item-colegio:focus-visible {
+  outline: 2px solid var(--cid-focus);
+  outline-offset: 2px;
+}
+
+.detalle-colegio {
+  margin: 12px 0 20px 16px;
+  padding-left: 14px;
+  border-left: 3px solid #94a3b8;
+}
+
+.miniinfo {
+  font-size: .9em;
+  color: var(--cid-muted);
+}
+
+.abrir-detalle-cita {
+  margin: 8px 0;
+}
+
+.paginacion-colegios {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 22px auto;
+}
+
+.paginacion-colegios .btn {
+  width: auto;
+  padding: 8px 16px;
+}
+
+.paginacion-colegios {
+  color: var(--cid-ink);
+  background: transparent;
+}

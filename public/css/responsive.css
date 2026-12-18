@@ -1,0 +1,93 @@
+/* Ajustes de pantalla; los colores se definen en cada componente. */
+body .hoja-documento {
+  width: 100%;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+body .semana {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+body .enlace {
+  max-width: 100%;
+}
+
+@media (max-width:700px) {
+  body {
+    margin: 0 auto;
+    padding: 1rem .85rem;
+    font-size: 16px;
+  }
+
+  body h1 {
+    font-size: clamp(1.3rem,5vw,1.8rem);
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+
+  body h2 {
+    font-size: clamp(1.12rem,4.5vw,1.45rem);
+  }
+
+  body .hoja-documento {
+    padding: 1rem .75rem;
+    font-size: .92rem;
+    line-height: 1.65;
+  }
+
+  body .hoja-documento p {
+    text-align: left;
+  }
+
+  body .campo-linea {
+    min-width: 0;
+    max-width: 100%;
+    width: min(100%,220px) !important;
+  }
+
+  body .campo-linea input,body .campo-linea select {
+    min-width: 0;
+    width: 100%;
+    font-size: 16px !important;
+  }
+
+  body .area-firma {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body .canvas-firma,body .area-firma canvas {
+    max-width: 100%;
+    touch-action: none;
+  }
+
+  body .acciones-documento {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  body .acciones-documento button {
+    width: 100%;
+  }
+
+}
+
+@media (max-width:390px) {
+  body {
+    padding: .8rem .6rem;
+  }
+
+  body .hoja-documento {
+    padding: .7rem .5rem;
+  }
+
+  body .cabecera-permiso-2026 .lema-documento {
+    font-size: 8px;
+  }
+
+}

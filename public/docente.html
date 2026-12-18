@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Mi visita</title>
-  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="/estilos.css?v=9">
   <script src="/responsive.js" defer></script>
 </head>
 <body class="publica">
@@ -14,13 +14,13 @@
     <p id="estado"></p>
     <p id="info"></p>
     <p id="mensaje" class="nota"></p>
-    <p id="actualizar-contenedor" hidden><button type="button" id="actualizar-estado">Actualizar estado</button> <span class="nota">Esta página también revisa el estado automáticamente.</span></p>
+    <p id="actualizar-contenedor" hidden><button class="btn" type="button" id="actualizar-estado">Actualizar estado</button> <span class="nota">Esta página también revisa el estado automáticamente.</span></p>
     <p id="boton-whatsapp" hidden><a id="whatsapp" class="boton whatsapp" target="_blank" rel="noopener">Escribir a la encargada por WhatsApp</a></p>
   </div>
   <section class="tarjeta" id="codigo-reciente" hidden>
     <h2>Guarda tu código de consulta</h2>
     <p>Lo necesitarás junto con tu celular si cierras esta página.</p>
-    <p><strong id="codigo-texto"></strong> <button type="button" id="copiar-codigo">Copiar código</button></p>
+    <p><strong id="codigo-texto"></strong> <button class="btn" type="button" id="copiar-codigo">Copiar código</button></p>
     <a href="/consultar.html">Consultar una solicitud</a>
   </section>
   <p class="error" id="error"></p>
@@ -28,8 +28,8 @@
   <section id="bloque-enlaces" hidden>
     <h2>Enlaces para compartir</h2>
     <p class="nota">Comparte el primero en el grupo de tu aula y envía el segundo al director o directora. Cada permiso vale solo para esta visita.</p>
-    <div class="enlace"><span>Padres de familia</span><input type="text" id="enlace-permiso" readonly><button data-copiar="enlace-permiso">Copiar</button></div>
-    <div class="enlace"><span>Director(a)</span><input type="text" id="enlace-director" readonly><button data-copiar="enlace-director">Copiar</button></div>
+    <div class="enlace"><span>Padres de familia</span><input type="text" id="enlace-permiso" readonly><button class="btn" data-copiar="enlace-permiso">Copiar</button></div>
+    <div class="enlace"><span>Director(a)</span><input type="text" id="enlace-director" readonly><button class="btn" data-copiar="enlace-director">Copiar</button></div>
     <p class="nota" id="aviso-copiado"></p>
   </section>
 
@@ -58,7 +58,7 @@
       <label>Docente(s) que acompañarán al grupo
         <input type="text" id="docentes" maxlength="200" placeholder="Docente de aula, tutor o auxiliar" required>
       </label>
-      <button type="submit" id="boton">Enviar datos</button>
+      <button class="btn" type="submit" id="boton">Enviar datos</button>
     </form>
     <p id="exito" class="exito"></p>
   </section>

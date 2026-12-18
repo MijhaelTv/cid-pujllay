@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Configuración</title>
-  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="/estilos.css?v=9">
   <script src="/responsive.js" defer></script>
-  <link rel="stylesheet" href="/admin-theme.css">
+  <link rel="stylesheet" href="/admin-theme.css?v=9">
 </head>
 <body class="cid-admin">
   <nav id="nav"></nav>
@@ -19,7 +19,7 @@
     <p class="nota">Los docentes verán un botón para escribirte a este número.</p>
     <form id="form-whatsapp">
       <label>Número (9 dígitos) <input type="tel" id="whatsapp" maxlength="20" placeholder="987 654 321"></label>
-      <button type="submit">Guardar</button>
+      <button class="btn" type="submit">Guardar</button>
     </form>
   </section>
 
@@ -35,7 +35,7 @@
       <label>Inicio <input type="time" id="t-inicio" required></label>
       <label>Fin <input type="time" id="t-fin" required></label>
       <label>Cupo <input type="number" id="t-cupo" min="1" max="20" value="1" required></label>
-      <button type="submit">Agregar turno</button>
+      <button class="btn" type="submit">Agregar turno</button>
     </form>
   </section>
 
@@ -49,7 +49,7 @@
     <form id="form-bloqueo">
       <label>Fecha <input type="date" id="b-fecha" required></label>
       <label>Motivo <input type="text" id="b-motivo" maxlength="100"></label>
-      <button type="submit">Bloquear día</button>
+      <button class="btn" type="submit">Bloquear día</button>
     </form>
   </section>
 
@@ -86,7 +86,7 @@
         const activo = campo('checkbox', '', { checked: t.activo });
         for (const x of [nombre, inicio, fin, cupo, activo]) { const td = document.createElement('td'); td.appendChild(x); fila.appendChild(td); }
         const acciones = document.createElement('td');
-        const guardar = el('button', 'Guardar');
+        const guardar = el('button', 'Guardar', 'btn');
         guardar.addEventListener('click', async () => {
           try {
             await api('/api/configuracion/turnos/' + t.id, { method: 'PUT', body: JSON.stringify({
@@ -94,7 +94,7 @@
             mostrarExito('Turno guardado'); cargarTurnos();
           } catch (e) { mostrarError(e.message); }
         });
-        const borrar = el('button', 'Eliminar');
+        const borrar = el('button', 'Eliminar', 'btn btn-danger');
         borrar.addEventListener('click', async () => {
           if (!confirm('¿Eliminar este turno? Las citas ya hechas conservan su horario.')) return;
           try { await api('/api/configuracion/turnos/' + t.id, { method: 'DELETE' }); cargarTurnos(); }
@@ -120,7 +120,7 @@
         fila.appendChild(celda(fechaBonita(b.fecha)));
         fila.appendChild(celda(b.motivo || '—'));
         const td = document.createElement('td');
-        const quitar = el('button', 'Quitar');
+        const quitar = el('button', 'Quitar', 'btn btn-danger');
         quitar.addEventListener('click', async () => {
           try { await api('/api/configuracion/bloqueos/' + b.fecha, { method: 'DELETE' }); cargarBloqueos(); }
           catch (e) { mostrarError(e.message); }

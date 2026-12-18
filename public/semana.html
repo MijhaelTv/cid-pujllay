@@ -4,26 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Citas de la semana</title>
-  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="/estilos.css?v=9">
   <script src="/responsive.js" defer></script>
-  <link rel="stylesheet" href="/admin-theme.css">
+  <link rel="stylesheet" href="/admin-theme.css?v=9">
 </head>
 <body class="cid-admin cid-panel-home cid-admin-unified">
   <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
   <nav id="nav"></nav>
   <header class="panel-hero admin-sub-hero"><img class="panel-logo" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"><div class="panel-hero-copy"><span class="panel-kicker">CID PUJLLAY · ADMINISTRACIÓN</span><h1>Citas de la semana</h1></div></header>
   <div class="barra-semana">
-    <button id="anterior">← Semana anterior</button>
+    <button class="btn" id="anterior">← Semana anterior</button>
     <strong id="rango"></strong>
-    <button id="siguiente">Semana siguiente →</button>
-    <button id="hoy">Esta semana</button>
+    <button class="btn" id="siguiente">Semana siguiente →</button>
+    <button class="btn" id="hoy">Esta semana</button>
   </div>
   <p id="aviso-pendientes"></p>
   <p class="error" id="error"></p>
   <div class="semana" id="semana"></div>
 
   <script src="/comun.js?v=6"></script>
-  <script src="/citas-ui.js?v=5"></script>
+  <script src="/citas-ui.js?v=9"></script>
   <script>
     barraNav('semana');
     const error = document.getElementById('error');

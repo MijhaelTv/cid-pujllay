@@ -1,0 +1,95 @@
+/* Controles independientes de .btn, tanto en Docente como en Colegios. */
+#bloque-form #formulario label[for="institucion"],.colegio-busqueda {
+  position: relative;
+  display: block;
+}
+
+#institucion,.colegio-busqueda input {
+  width: 100%;
+  padding-right: 3rem;
+}
+
+.abrir-colegios,.combo-toggle {
+  position: absolute;
+  right: .35rem;
+  bottom: .35rem;
+  width: 2.15rem;
+  height: 2.15rem;
+  padding: .15rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: var(--cid-combo-toggle-bg);
+  color: var(--cid-combo-toggle-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.abrir-colegios:hover,.combo-toggle:hover {
+  background: #dbeafe;
+}
+
+.opciones-colegio,#sugerencias-colegios {
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--cid-field-border);
+  border-radius: 10px;
+  background: var(--cid-combo-bg);
+  color: var(--cid-combo-text);
+  box-shadow: 0 10px 25px #1234;
+  z-index: 30;
+}
+
+.opciones-colegio {
+  margin: .25rem 0 .75rem;
+}
+
+.opcion-colegio,.combo-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: .7rem .8rem;
+  border: 0;
+  border-bottom: 1px solid var(--cid-line);
+  background: var(--cid-combo-bg);
+  color: var(--cid-combo-text);
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.opcion-colegio:hover,.opcion-colegio:focus,.combo-option:hover,.combo-option:focus {
+  background: var(--cid-combo-hover-bg);
+  color: var(--cid-combo-hover-text);
+}
+
+.opcion-colegio:focus-visible,.combo-option:focus-visible,.abrir-colegios:focus-visible,.combo-toggle:focus-visible {
+  outline: 2px solid var(--cid-focus);
+  outline-offset: -2px;
+}
+
+.sin-colegios {
+  padding: .8rem;
+  color: var(--cid-muted);
+}
+
+.colegio-busqueda {
+  z-index: 30 !important;
+  max-width: 660px;
+  isolation: isolate;
+  overflow: visible;
+}
+
+#sugerencias-colegios {
+  position: absolute;
+  z-index: 1000;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 250px;
+}
+
+#bloque-form #formulario #institucion {
+  padding-right: 3rem;
+}

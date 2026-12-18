@@ -1,0 +1,39 @@
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1rem;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--cid-line);
+  box-shadow: 0 3px 12px rgba(7,52,116,.05);
+}
+
+th,td {
+  padding: .8rem .9rem;
+  border-bottom: 1px solid var(--cid-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #eaf2ff;
+  color: var(--cid-blue-dark);
+  font-weight: 700;
+}
+
+tr:hover td {
+  background: #f8fbff;
+}
+
+body:not(.pagina-inicio) .tabla-responsive {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body:not(.pagina-inicio) .tabla-responsive>table {
+  min-width: 520px;
+}

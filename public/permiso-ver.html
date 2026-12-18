@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Permiso firmado</title>
-  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="/estilos.css?v=9">
   <script src="/responsive.js" defer></script>
-  <link rel="stylesheet" href="/admin-theme.css">
+  <link rel="stylesheet" href="/admin-theme.css?v=9">
 </head>
 <body class="cid-admin">
   <nav><a href="#" id="volver">← Volver a la cita</a></nav>
@@ -25,7 +25,7 @@
       <table class="tabla-anexo"><thead><tr><th>N.º</th><th>Apellidos y nombres del estudiante</th></tr></thead><tbody id="filas-anexo"></tbody></table>
       <p class="nota">Los datos se completan conforme llegan los permisos de los padres. Las filas vacías indican autorizaciones pendientes de recibir. La relación no implica autorización de imagen: revise cada permiso individual.</p>
     </section>
-    <div class="solo-edicion"><p id="original-estado" class="nota"></p><a id="descargar-original" hidden>Descargar archivo original adjunto</a> <button id="imprimir" type="button">Imprimir registro del permiso / PDF</button></div>
+    <div class="solo-edicion"><p id="original-estado" class="nota"></p><a id="descargar-original" hidden>Descargar archivo original adjunto</a> <button class="btn" id="imprimir" type="button">Imprimir registro del permiso / PDF</button></div>
   </div>
 
   <script src="/comun.js?v=6"></script>

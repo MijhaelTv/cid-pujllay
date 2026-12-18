@@ -40,9 +40,9 @@ function botonesCita(c, recargar, mostrarError, { conAbrir = true } = {}) {
     catch (e) { mostrarError(e.message); }
   };
   if (c.estado === 'solicitada') {
-    const aceptar = el('button', 'Aceptar');
+    const aceptar = el('button', 'Aceptar', 'btn');
     aceptar.addEventListener('click', () => ejecutar('aprobar'));
-    const rechazar = el('button', 'Rechazar');
+    const rechazar = el('button', 'Rechazar', 'btn btn-danger');
     rechazar.addEventListener('click', () => {
       const motivo = prompt('Motivo del rechazo (opcional). Se borrarán los permisos ya recibidos:', '');
       if (motivo !== null) ejecutar('rechazar', motivo);
@@ -50,7 +50,7 @@ function botonesCita(c, recargar, mostrarError, { conAbrir = true } = {}) {
     caja.appendChild(aceptar); caja.appendChild(rechazar);
   }
   if (c.estado === 'aprobada' && c.fecha >= hoyLima()) {
-    const cancelar = el('button', 'Cancelar cita');
+    const cancelar = el('button', 'Cancelar cita', 'btn btn-danger');
     cancelar.addEventListener('click', () => {
       const motivo = prompt('Motivo de la cancelación (opcional). Se borrarán los permisos recibidos:', '');
       if (motivo !== null) ejecutar('cancelar', motivo);
@@ -58,7 +58,7 @@ function botonesCita(c, recargar, mostrarError, { conAbrir = true } = {}) {
     caja.appendChild(cancelar);
   }
   if (c.docente_celular && c.requiere_autorizacion && ['solicitada','aprobada'].includes(c.estado)) {
-    const wa = el('button', 'Escribir al docente por WhatsApp', 'whatsapp');
+    const wa = el('button', 'Escribir al docente por WhatsApp', 'btn whatsapp');
     wa.addEventListener('click', async () => {
       const ventana = window.open('', '_blank');
       try {

@@ -1,0 +1,132 @@
+section,.tarjeta,.card,.panel-card {
+  border: 1px solid var(--cid-line);
+  background: #fff;
+  border-radius: 16px;
+  padding: clamp(1rem,2vw,1.5rem);
+  box-shadow: var(--cid-shadow);
+  margin: 1rem 0 1.4rem;
+}
+
+.enlace {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  margin: .4rem 0;
+  flex-wrap: wrap;
+}
+
+.enlace span {
+  min-width: 9rem;
+  font-weight: 600;
+}
+
+.enlace input {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.resumen {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: .75rem 0;
+}
+
+.resumen div {
+  background: #f4f4f4;
+  padding: .5rem 1rem;
+  border-radius: 6px;
+}
+
+.tarjeta h3 {
+  margin: 0 0 .25rem;
+  font-size: 1rem;
+}
+
+.tarjeta p {
+  margin: .2rem 0;
+}
+
+.tarjeta.pendiente {
+  border-color: #e0b100;
+  background: #fffbea;
+}
+
+.acciones {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: .5rem;
+}
+
+.semana {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(150px, 1fr));
+  gap: .6rem;
+  overflow-x: auto;
+}
+
+.columna-dia h2 {
+  font-size: .95rem;
+  margin: .2rem 0;
+}
+
+.columna-dia .hoy {
+  color: #0b57d0;
+}
+
+.mini {
+  font-size: .85rem;
+}
+
+.barra-semana {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  margin: .5rem 0;
+  flex-wrap: wrap;
+}
+
+/* Navegación directa desde las citas de la semana */
+.tarjeta-abrible {
+  cursor: pointer;
+}
+
+.tarjeta-abrible:hover {
+  outline: 2px solid #4d9f7b;
+  outline-offset: 2px;
+}
+
+.tarjeta-abrible:focus-visible {
+  outline: 3px solid #217a56;
+  outline-offset: 2px;
+}
+
+@media (max-width:700px) {
+  section,.tarjeta {
+    padding: 1rem;
+  }
+
+  .tarjeta {
+    padding: .85rem;
+  }
+
+  .barra-semana {
+    gap: .5rem;
+  }
+
+  .semana {
+    grid-template-columns: repeat(5,minmax(175px,1fr));
+  }
+
+  .enlace {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .enlace input {
+    width: 100%;
+    min-width: 0;
+  }
+
+}

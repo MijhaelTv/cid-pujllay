@@ -1,0 +1,90 @@
+/* Solo botones de acción explícitos; los ComboBox tienen su propio archivo. */
+.btn,.boton,.cid-abrir,.boton-descarga-formato,.abrir-detalle-cita {
+  --btn-bg: var(--cid-button-bg);
+  --btn-text: var(--cid-button-text);
+  --btn-hover-bg: var(--cid-button-hover-bg);
+  --btn-hover-text: var(--cid-button-hover-text);
+  --btn-border: transparent;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+  border: 1px solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  border-radius: 10px;
+  padding: .7rem 1.05rem;
+  min-height: 42px;
+  font: 600 .95rem system-ui,sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(6,71,168,.14);
+  transition: transform .15s,background .15s,color .15s;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.btn[type=submit],.btn-primary {
+  --btn-bg: var(--cid-submit-bg);
+  --btn-text: var(--cid-submit-text);
+  --btn-hover-bg: var(--cid-submit-hover-bg);
+  --btn-hover-text: var(--cid-submit-hover-text);
+}
+
+.cid-abrir,.abrir-detalle-cita {
+  --btn-bg: #fff;
+  --btn-text: #0647a8;
+  --btn-hover-bg: #0647a8;
+  --btn-hover-text: #fff;
+  --btn-border: #0647a8;
+}
+
+.btn.whatsapp,.boton.whatsapp {
+  --btn-bg: #146c43;
+  --btn-text: #fff;
+  --btn-hover-bg: #0e5131;
+  --btn-hover-text: #fff;
+}
+
+.btn-danger {
+  --btn-bg: #a52720;
+  --btn-text: #fff;
+  --btn-hover-bg: #7f1d1d;
+  --btn-hover-text: #fff;
+}
+
+.btn:hover:not(:disabled),.boton:hover,.cid-abrir:hover,.boton-descarga-formato:hover,.abrir-detalle-cita:hover {
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-text);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: .65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn:focus-visible,.boton:focus-visible,.cid-abrir:focus-visible,.boton-descarga-formato:focus-visible,.abrir-detalle-cita:focus-visible {
+  outline: 3px solid var(--cid-focus);
+  outline-offset: 3px;
+}
+
+.publica .btn {
+  font-size: 1rem;
+  padding: .7rem 1rem;
+}
+
+@media (max-width:700px) {
+  form>.btn {
+    width: 100%;
+    max-width: 100%;
+  }
+
+}
+
+.boton-descarga-formato {
+  padding: .85rem 1.2rem;
+  text-align: center;
+}

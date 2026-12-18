@@ -6,34 +6,10 @@
   <title>
    Lista de colegios
   </title>
-  <link href="/estilos.css" rel="stylesheet"/>
-  <style>
-   .item-colegio{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:transparent;cursor:pointer}.item-colegio:hover{background:#eaf2ff;color:#111827}.detalle-colegio{margin:12px 0 20px 16px;padding-left:14px;border-left:3px solid #94a3b8}.miniinfo{font-size:.9em;opacity:.8}
-    .colegio-busqueda{position:relative!important;z-index:30!important;max-width:660px;isolation:isolate;overflow:visible!important}.colegio-busqueda input{width:100%;padding-right:3rem;color:#172b4d!important;background:#fff!important;-webkit-text-fill-color:#172b4d!important}.colegio-busqueda input::placeholder{color:#64748b!important;opacity:1}.colegio-busqueda>button{position:absolute;right:6px;top:5px;width:38px;padding:7px;background:transparent;border:0;color:#0647a8;cursor:pointer}
-    #sugerencias-colegios{position:absolute;z-index:1000!important;top:100%;left:0;right:0;max-height:250px;overflow-y:auto;background:white;border:1px solid #b8c7db;box-shadow:0 10px 25px #1234;border-radius:10px}
-    #sugerencias-colegios button{display:block;width:100%;text-align:left;background:white;border:0;border-bottom:1px solid #e2e8f0;padding:10px;cursor:pointer;color:#172b4d!important;-webkit-text-fill-color:#172b4d!important;font-weight:500}
-    #sugerencias-colegios button:hover,#sugerencias-colegios button:focus{background:#e7f0ff}
-    body.cid-admin-unified #lista,body.cid-admin-unified #resumen-colegios{position:relative;z-index:1}
-    /* Texto de la lista de colegios y sus detalles: negro legible */
-    body.cid-admin-unified #lista .item-colegio,
-    body.cid-admin-unified #lista .detalle-colegio,
-    body.cid-admin-unified #lista .detalle-colegio p,
-    body.cid-admin-unified #lista .detalle-colegio h3,
-    body.cid-admin-unified #lista .detalle-colegio h4,
-    body.cid-admin-unified #lista .detalle-colegio td,
-    body.cid-admin-unified #lista .detalle-colegio th {color:#111111!important;-webkit-text-fill-color:#111111!important;}
-    body.cid-admin-unified #lista .item-colegio {background:#ffffff;color:#111111!important;}
-    body.cid-admin-unified #lista .item-colegio:hover,
-    body.cid-admin-unified #lista .item-colegio:focus {background:#eaf2ff;color:#111111!important;}
-    /* Enlace Abrir: contraste legible en reposo, hover y foco */
-    body.cid-admin-unified #lista .abrir-detalle-cita{display:inline-block;padding:8px 14px;margin:8px 0;border:1px solid #0647a8;border-radius:9px;background:#ffffff!important;color:#111111!important;-webkit-text-fill-color:#111111!important;font-weight:700;text-decoration:none;transition:background .2s ease,border-color .2s ease}
-    body.cid-admin-unified #lista .abrir-detalle-cita:hover,
-    body.cid-admin-unified #lista .abrir-detalle-cita:focus-visible{background:#dbeafe!important;color:#111111!important;-webkit-text-fill-color:#111111!important;border-color:#0647a8;outline-offset:2px}
-    .paginacion-colegios{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:22px auto}
-    .paginacion-colegios button{width:auto;padding:8px 16px}.paginacion-colegios button:disabled{opacity:.45;cursor:not-allowed}
-  </style>
+  <link href="/estilos.css?v=9" rel="stylesheet"/>
    <script src="/responsive.js" defer></script>
-  <link rel="stylesheet" href="/admin-theme.css">
+  <link rel="stylesheet" href="/admin-theme.css?v=9">
+  <link rel="stylesheet" href="/css/colegios.css?v=9">
 </head>
  <body class="cid-admin cid-panel-home cid-admin-unified">
   <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
@@ -48,7 +24,7 @@
   </label>
   <div class="colegio-busqueda">
     <input id="buscar" placeholder="Busca por nombre o código de local" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sugerencias-colegios"/>
-    <button type="button" id="mostrar-sugerencias" aria-label="Mostrar colegios">▾</button>
+    <button class="combo-toggle" type="button" id="mostrar-sugerencias" aria-label="Mostrar colegios">▾</button>
     <div id="sugerencias-colegios" role="listbox" hidden></div>
   </div>
   <p id="resumen-colegios" class="miniinfo" aria-live="polite"></p>
@@ -93,7 +69,7 @@
    function filtrar(){const q=normalizar(buscar.value);return datos.filter(c=>!q||normalizar(c.nombre).includes(q)||normalizar(c.codigo_local).includes(q));}
    function cerrarSugerencias(){sugerencias.hidden=true;buscar.setAttribute('aria-expanded','false');}
    function sugerir(){const q=normalizar(buscar.value);sugerencias.replaceChildren();if(!q){cerrarSugerencias();return;}
-     for(const c of filtrar().slice(0,8)){const b=el('button',c.nombre+(c.codigo_local?' · Local '+c.codigo_local:''));b.type='button';b.setAttribute('role','option');b.onclick=()=>{buscar.value=c.nombre;pagina=1;revision++;cerrarSugerencias();render();cargar().catch(e=>error.textContent=e.message);};sugerencias.appendChild(b);}
+     for(const c of filtrar().slice(0,8)){const b=el('button',c.nombre+(c.codigo_local?' · Local '+c.codigo_local:''),'combo-option');b.type='button';b.setAttribute('role','option');b.onclick=()=>{buscar.value=c.nombre;pagina=1;revision++;cerrarSugerencias();render();cargar().catch(e=>error.textContent=e.message);};sugerencias.appendChild(b);}
      sugerencias.hidden=!sugerencias.childElementCount;buscar.setAttribute('aria-expanded',String(!sugerencias.hidden));
    }
    function render(){lista.replaceChildren();paginacion.replaceChildren();const encontrados=filtrar();
@@ -146,8 +122,8 @@
          if(!est.length)linea(detalle,'No hay estudiantes registrados.');for(const a of est)linea(detalle,a.nombre+' · '+a.anio);
        }
      }
-     if(paginas>1){const anterior=el('button','← Anterior');anterior.disabled=pagina===1;anterior.onclick=()=>{pagina--;revision++;render();cargar().catch(e=>error.textContent=e.message);};
-       const indicador=el('span',`Página ${pagina} de ${paginas}`);const siguiente=el('button','Siguiente →');siguiente.disabled=pagina===paginas;siguiente.onclick=()=>{pagina++;revision++;render();cargar().catch(e=>error.textContent=e.message);};
+     if(paginas>1){const anterior=el('button', '← Anterior', 'btn');anterior.disabled=pagina===1;anterior.onclick=()=>{pagina--;revision++;render();cargar().catch(e=>error.textContent=e.message);};
+       const indicador=el('span',`Página ${pagina} de ${paginas}`);const siguiente=el('button', 'Siguiente →', 'btn');siguiente.disabled=pagina===paginas;siguiente.onclick=()=>{pagina++;revision++;render();cargar().catch(e=>error.textContent=e.message);};
        paginacion.append(anterior,indicador,siguiente);}
    }
    buscar.addEventListener('input',()=>{pagina=1;revision++;render();sugerir();});

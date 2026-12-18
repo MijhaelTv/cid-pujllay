@@ -1,6 +1,6 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Autorización de fotografías y videos</title><link rel="stylesheet" href="/estilos.css?v=8">  <script src="/responsive.js" defer></script>
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Autorización de fotografías y videos</title><link rel="stylesheet" href="/estilos.css?v=10">  <script src="/responsive.js" defer></script>
 </head>
-<body class="publica"><h1><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Autorización para publicar fotos y videos</h1><p id="info" class="nota">Cargando visita…</p><p id="error" class="error" role="alert"></p>
+<body class="publica pagina-permiso"><h1><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Autorización para publicar fotos y videos</h1><p id="info" class="nota">Cargando visita…</p><p id="error" class="error" role="alert"></p>
 <section id="descarga-formato-publico" aria-labelledby="descarga-formato-titulo">
   <h2 id="descarga-formato-titulo">Descargar permiso en blanco</h2>
   <p>Descarga el PDF, imprímelo, llénalo y fírmalo. Luego podrás subir una fotografía o PDF del permiso completado.</p>
@@ -9,18 +9,18 @@
 <div id="contenido" hidden><section id="importacion-permiso" aria-labelledby="importacion-titulo">
   <h2 id="importacion-titulo">Formato e importación del permiso</h2>
   <p>Descarga el formato en blanco para imprimirlo, o selecciona una foto o PDF de tu permiso ya llenado para consultarlo mientras completas el formulario.</p>
-  <button type="button" id="descargar-blanco">Imprimir formato con datos de la visita</button>
+  <button class="btn" type="button" id="descargar-blanco">Imprimir formato con datos de la visita</button>
   <label for="archivo-permiso">Seleccionar fotografía o PDF del permiso</label>
   <input type="file" id="archivo-permiso" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf">
   <p class="nota">JPG, JPEG, PNG o PDF. Máximo 15 MB. El reconocimiento se realiza en tu dispositivo. Revisa todos los datos; la escritura a mano puede no reconocerse correctamente.</p>
   <label id="adjuntar-original-grupo" hidden><input type="checkbox" id="adjuntar-original"> Deseo adjuntar este permiso original a mi envío. Solo la administración autorizada podrá descargarlo. Confirma que corresponde a esta visita y que tienes autorización para compartirlo.</label>
   <p id="estado-importacion" role="status" aria-live="polite"></p>
   <div id="referencia-permiso" hidden>
-    <div class="acciones-referencia"><a id="abrir-original" target="_blank" rel="noopener noreferrer">Abrir original en otra pestaña</a><button type="button" id="quitar-original">Quitar archivo</button></div>
+    <div class="acciones-referencia"><a id="abrir-original" target="_blank" rel="noopener noreferrer">Abrir original en otra pestaña</a><button class="btn" type="button" id="quitar-original">Quitar archivo</button></div>
     <div id="visor-original"></div>
-    <button type="button" id="procesar-ocr">Reconocer datos (OCR)</button>
+    <button class="btn" type="button" id="procesar-ocr">Reconocer datos (OCR)</button>
     <p id="ocr-aviso" role="status" aria-live="polite"></p>
-    <div id="ocr-resultados" hidden><h3>Datos reconocidos: revisa antes de aplicar</h3><p class="nota">Selecciona los campos que deseas completar. Los que ya contienen datos no se seleccionan automáticamente.</p><div id="ocr-campos"></div><details><summary>Ver texto reconocido</summary><pre id="ocr-texto"></pre></details><button type="button" id="aplicar-ocr">Aplicar datos seleccionados</button><p class="nota">La firma y la opción de autorización se confirman manualmente.</p></div>
+    <div id="ocr-resultados" hidden><h3>Datos reconocidos: revisa antes de aplicar</h3><p class="nota">Selecciona los campos que deseas completar. Los que ya contienen datos no se seleccionan automáticamente.</p><div id="ocr-campos"></div><details><summary>Ver texto reconocido</summary><pre id="ocr-texto"></pre></details><button class="btn" type="button" id="aplicar-ocr">Aplicar datos seleccionados</button><p class="nota">La firma y la opción de autorización se confirman manualmente.</p></div>
     <p class="nota">Revisa el original y corrige los datos en el formulario inferior. El archivo no se envía al servidor en esta fase.</p>
   </div>
 </section><div id="formato-blanco" hidden aria-hidden="true"></div><form id="formulario"><article class="hoja-documento" id="documento">
@@ -32,7 +32,7 @@
 <p>Doy mi consentimiento y autorización a todo lo antedicho según la opción marcada:</p>
 <div class="opciones-autorizacion"><label><input type="radio" name="autoriza" value="si" required> AUTORIZO</label><label><input type="radio" name="autoriza" value="no" required> NO AUTORIZO</label></div>
 <p class="nota-documento">Marcar una sola opción.</p><p>Fecha de emisión: <span id="fecha-documento"></span></p>
-<div class="area-firma"><canvas id="firma" class="canvas-firma" width="420" height="160"></canvas><div class="solo-edicion"><button type="button" id="borrar">Borrar firma</button></div><strong>FIRMA DEL PADRE, MADRE O APODERADO</strong></div>
+<div class="area-firma"><canvas id="firma" class="canvas-firma" width="420" height="160"></canvas><div class="solo-edicion"><button class="btn" type="button" id="borrar">Borrar firma</button></div><strong>FIRMA DEL PADRE, MADRE O APODERADO</strong></div>
 </article><section class="firma-importacion solo-edicion" aria-labelledby="firma-importar-titulo">
   <h3 id="firma-importar-titulo">Firmar sin imprimir: adjuntar mi firma</h3>
   <p class="nota">Puedes dibujar arriba con el dedo o ratón, o elegir una foto o PDF independiente que contenga únicamente tu propia firma. No uses firmas de otras personas ni extraigas firmas de permisos ya firmados. Revisa primero todos los datos del permiso.</p>
@@ -45,14 +45,14 @@
     <div id="firma-tinta-grupo" hidden><label for="firma-tinta">Tipo de tinta</label><select id="firma-tinta"><option value="oscura">Oscura (azul, negra, etc.)</option><option value="clara">Clara sobre fondo oscuro</option></select></div>
     <label for="firma-sensibilidad">Limpieza del fondo: baja = más trazos, alta = menos manchas</label><input id="firma-sensibilidad" type="range" min="8" max="45" value="18" step="1">
     <div id="firma-intensidad-grupo" hidden><label for="firma-intensidad">Intensidad de los trazos (sin cambiar la limpieza)</label><input id="firma-intensidad" type="range" min="1" max="3" step="0.25" value="1.5"><p class="nota">Aumenta la intensidad si se ven tenues. Si aparecen letras del reverso, aumenta la limpieza o conserva el recorte original.</p></div>
-    <button id="firma-reprocesar" type="button">Volver a procesar</button><p class="nota">La firma se presenta en tinta oscura para que sea visible en el permiso. Si quedan manchas o faltan trazos, ajusta la limpieza o firma directamente en pantalla.</p></div>
-    <div class="firma-zona"><button type="button" id="firma-seleccionar-zona">Seleccionar zona de mi firma</button> <button type="button" id="firma-quitar-zona" disabled>Quitar selección</button><p class="nota">Marca dos esquinas opuestas sobre la foto para dejar fuera la mesa, objetos y bordes. Si el papel es blanco y faltan trazos, elige conservar el recorte original sin limpieza.</p></div></details><div class="firma-comparacion"><div><strong>Original</strong><canvas id="firma-original" aria-label="Imagen original de la firma"></canvas></div><div><strong>Resultado de la firma</strong><canvas id="firma-resultado" aria-label="Firma procesada"></canvas></div></div>
+    <button class="btn" id="firma-reprocesar" type="button">Volver a procesar</button><p class="nota">La firma se presenta en tinta oscura para que sea visible en el permiso. Si quedan manchas o faltan trazos, ajusta la limpieza o firma directamente en pantalla.</p></div>
+    <div class="firma-zona"><button class="btn" type="button" id="firma-seleccionar-zona">Seleccionar zona de mi firma</button> <button class="btn" type="button" id="firma-quitar-zona" disabled>Quitar selección</button><p class="nota">Marca dos esquinas opuestas sobre la foto para dejar fuera la mesa, objetos y bordes. Si el papel es blanco y faltan trazos, elige conservar el recorte original sin limpieza.</p></div></details><div class="firma-comparacion"><div><strong>Original</strong><canvas id="firma-original" aria-label="Imagen original de la firma"></canvas></div><div><strong>Resultado de la firma</strong><canvas id="firma-resultado" aria-label="Firma procesada"></canvas></div></div>
     <label class="firma-confirmacion"><input id="firma-confirmar-propia" type="checkbox"> Confirmo que es mi propia firma, he revisado el permiso y deseo firmar este documento con ella.</label>
-    <button id="firma-aplicar" type="button" disabled>Incorporar mi firma</button>
-  </div><button id="firma-cancelar" type="button">Retirar archivo de firma</button>
-</section><p><label><input type="checkbox" id="consentimiento_cotejo" required> Acepto que se coteje mi DNI y nombre con el proveedor autorizado Decolecta para registrar este permiso.</label></p><div class="acciones-documento solo-edicion"><button type="submit">Previsualizar permiso</button></div></form>
-<section id="previsualizacion" hidden><h2>Revisa tu permiso antes de enviarlo</h2><p>Comprueba nombres, DNI, autorización y firma. Puedes corregirlo o guardar una copia en PDF.</p><div id="documento-vista"></div><div class="acciones-documento"><button type="button" id="editar">Corregir datos</button><button type="button" id="descargar">Descargar como PDF (imprimir)</button><button type="button" id="enviar">Confirmar y enviar</button></div></section></div><p id="exito" class="exito" role="status"></p>
-<script src="/comun.js?v=6"></script><script src="/firma.js?v=6"></script><script src="/firma-imagen.js?v=12"></script><script src="/importacion-permiso.js?v=5"></script><script src="/ocr-campos.js?v=4"></script><script src="/ocr-permiso.js?v=4"></script><script src="/documento-permiso.js?v=6"></script><script>
+    <button class="btn" id="firma-aplicar" type="button" disabled>Incorporar mi firma</button>
+  </div><button class="btn" id="firma-cancelar" type="button">Retirar archivo de firma</button>
+</section><p><label><input type="checkbox" id="consentimiento_cotejo" required> Acepto que se coteje mi DNI y nombre con el proveedor autorizado Decolecta para registrar este permiso.</label></p><div class="acciones-documento solo-edicion"><button class="btn" type="submit">Previsualizar permiso</button></div></form>
+<section id="previsualizacion" hidden><h2>Revisa tu permiso antes de enviarlo</h2><p>Comprueba nombres, DNI, autorización y firma. Puedes corregirlo o guardar una copia en PDF.</p><div id="documento-vista"></div><div class="acciones-documento"><button class="btn" type="button" id="editar">Corregir datos</button><button class="btn" type="button" id="descargar">Descargar como PDF (imprimir)</button><button class="btn" type="button" id="enviar">Confirmar y enviar</button></div></section></div><p id="exito" class="exito" role="status"></p>
+<script src="/comun.js?v=6"></script><script src="/firma.js?v=6"></script><script src="/firma-imagen.js?v=12"></script><script src="/importacion-permiso.js?v=5"></script><script src="/ocr-campos.js?v=4"></script><script src="/ocr-permiso.js?v=9"></script><script src="/documento-permiso.js?v=6"></script><script>
 const token=location.pathname.split('/').pop(),url='/api/publico/permiso/'+token;
 prepararDocumentoPermiso({url,cotejo:true,datos:()=>({consentimiento_cotejo:document.getElementById('consentimiento_cotejo').checked,estudiante_nombre:document.getElementById('estudiante').value,apoderado_nombre:document.getElementById('apoderado').value,estudiante_dni:document.getElementById('estudiante_dni').value,apoderado_dni:document.getElementById('apoderado_dni').value,apoderado_domicilio:document.getElementById('apoderado_domicilio').value,parentesco:document.getElementById('parentesco').value,autoriza:document.querySelector('input[name="autoriza"]:checked').value==='si'})});
 document.getElementById('fecha-documento').textContent=new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}).format(new Date());

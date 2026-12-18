@@ -6,9 +6,9 @@
   <title>
    Solicitudes pendientes
   </title>
-  <link href="/estilos.css" rel="stylesheet"/>
+  <link href="/estilos.css?v=9" rel="stylesheet"/>
    <script src="/responsive.js" defer></script>
-  <link rel="stylesheet" href="/admin-theme.css">
+  <link rel="stylesheet" href="/admin-theme.css?v=9">
 </head>
  <body class="cid-admin cid-panel-home cid-admin-unified">
   <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
@@ -24,7 +24,7 @@
   </div>
   <script src="/comun.js?v=6">
   </script>
-  <script src="/citas-ui.js?v=5">
+  <script src="/citas-ui.js?v=9">
   </script>
   <script>
    barraNav('solicitudes');let ultimaVista;async function obtener(vigente,auto){const c=await api('/api/citas?estado=solicitada');if(!vigente())return;const vista=JSON.stringify(c);if(auto&&vista===ultimaVista)return;ultimaVista=vista;const n=document.getElementById('lista');n.replaceChildren();if(!c.length)n.appendChild(el('p','No hay solicitudes pendientes.'));for(const item of c)n.appendChild(tarjetaCita(item,cargar,m=>document.getElementById('error').textContent=m));}const cargar=cargaPeriodica(obtener,{puedeActualizar:()=>!seleccionandoTexto()});cargar().catch(e=>document.getElementById('error').textContent=e.message);recargarAlVolver(()=>cargar().catch(()=>{}));

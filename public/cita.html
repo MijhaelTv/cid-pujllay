@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cita</title>
-  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="/estilos.css?v=9">
   <script src="/responsive.js" defer></script>
-  <link rel="stylesheet" href="/admin-theme.css">
+  <link rel="stylesheet" href="/admin-theme.css?v=9">
 </head>
 <body class="cid-admin cid-panel-home cid-admin-unified">
   <div class="panel-beebot-scene panel-beebot-flock" aria-hidden="true"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-one"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-two"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-three"><img src="/img/beebot-perfil.svg" alt="" class="panel-beebot-side bee-four"></div>
@@ -24,16 +24,16 @@
     <form id="form-reprogramar">
       <label>Nueva fecha <input type="date" id="nueva-fecha" required></label>
       <p>Selecciona uno o ambos turnos para la nueva fecha:</p><div id="nuevos-turnos"></div>
-      <button type="submit">Cambiar fecha y turno</button>
+      <button class="btn" type="submit">Cambiar fecha y turno</button>
     </form>
   </section>
 
   <section id="bloque-enlaces" hidden>
     <h2>Enlaces</h2>
-    <div class="enlace"><span>Docente</span><input type="text" id="enlace-docente" readonly><button data-copiar="enlace-docente">Copiar</button></div>
-    <div class="enlace"><span>Padres y apoderados</span><input type="text" id="enlace-permiso" readonly><button data-copiar="enlace-permiso">Copiar</button></div>
-    <div class="enlace"><span>Director(a)</span><input type="text" id="enlace-director" readonly><button data-copiar="enlace-director">Copiar</button></div>
-    <p><button id="copiar-mensaje">Copiar mensaje para el docente</button> <span class="nota" id="aviso-copiado"></span></p>
+    <div class="enlace"><span>Docente</span><input type="text" id="enlace-docente" readonly><button class="btn" data-copiar="enlace-docente">Copiar</button></div>
+    <div class="enlace"><span>Padres y apoderados</span><input type="text" id="enlace-permiso" readonly><button class="btn" data-copiar="enlace-permiso">Copiar</button></div>
+    <div class="enlace"><span>Director(a)</span><input type="text" id="enlace-director" readonly><button class="btn" data-copiar="enlace-director">Copiar</button></div>
+    <p><button class="btn" id="copiar-mensaje">Copiar mensaje para el docente</button> <span class="nota" id="aviso-copiado"></span></p>
     <p class="nota">Los enlaces dejan de funcionar el día siguiente a la visita.</p>
   </section>
 
@@ -50,8 +50,8 @@
 
   <section id="archivo-permisos" hidden><h2>Permisos de padres recibidos</h2><div id="permisos-recibidos"></div></section>
   <script src="/comun.js?v=6"></script>
-  <script src="/citas-ui.js?v=5"></script>
-  <script src="/lista.js?v=5"></script>
+  <script src="/citas-ui.js?v=9"></script>
+  <script src="/lista.js?v=9"></script>
   <script>
     barraNav('citas');
     const id = new URLSearchParams(location.search).get('id');

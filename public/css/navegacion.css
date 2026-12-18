@@ -1,0 +1,55 @@
+nav:where(:not(.paginacion-colegios)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .65rem;
+  padding: .85rem 1rem;
+  background: var(--cid-nav-bg);
+  border-radius: 16px;
+  box-shadow: var(--cid-shadow);
+  margin-bottom: 1.5rem;
+}
+
+nav:where(:not(.paginacion-colegios)) a {
+  color: var(--cid-nav-text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: .92rem;
+  padding: .6rem .85rem;
+  border-radius: 9px;
+  margin: 0;
+  transition: background .15s ease;
+}
+
+nav:where(:not(.paginacion-colegios)) a:hover,nav:where(:not(.paginacion-colegios)) a:focus-visible {
+  color: var(--cid-nav-text);
+  background: rgba(255,255,255,.18);
+}
+
+nav:where(:not(.paginacion-colegios)) a.activo,nav:where(:not(.paginacion-colegios)) a.activo:hover {
+  font-weight: 700;
+  background: var(--cid-nav-active-bg);
+  color: var(--cid-nav-active-text);
+}
+
+nav:where(:not(.paginacion-colegios)) a:focus-visible {
+  outline: 3px solid var(--cid-yellow);
+  outline-offset: 2px;
+}
+
+@media (max-width:700px) {
+  nav:where(:not(.paginacion-colegios)) {
+    border-radius: 12px;
+    padding: .5rem;
+    gap: .4rem;
+  }
+
+  nav:where(:not(.paginacion-colegios)) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: .4rem .6rem;
+    font-size: .84rem;
+  }
+
+}

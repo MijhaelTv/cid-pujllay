@@ -1,0 +1,330 @@
+/* La confirmación del cotejo solo debe resaltarse en pantalla. */
+@media print {
+  #documento-vista .cotejo-ok {
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+}
+
+/* Formatos en blanco e importación local, sin afectar la impresión del permiso lleno. */
+#importacion-permiso > label {
+  margin-top: 1rem;
+}
+
+#importacion-permiso input[type=file] {
+  width: 100%;
+  margin: .5rem 0;
+}
+
+#referencia-permiso[hidden], #formato-blanco[hidden] {
+  display: none !important;
+}
+
+@media print {
+  #importacion-permiso {
+    display: none !important;
+  }
+
+  body.imprimir-formato-blanco #previsualizacion {
+    display: none !important;
+  }
+
+  body.imprimir-formato-blanco #formato-blanco {
+    display: block !important;
+  }
+
+  body.imprimir-formato-blanco #formato-blanco .hoja-documento {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    font-size: 11pt;
+    line-height: 1.65;
+    box-shadow: none;
+    border: 0;
+  }
+
+  body.imprimir-formato-blanco #formato-blanco .hoja-documento p {
+    text-align: justify;
+  }
+
+}
+
+@media print {
+  body.imprimir-formato-blanco #formato-blanco .opciones-autorizacion label {
+    flex-direction: row;
+  }
+
+  body.imprimir-formato-blanco #formato-blanco .hoja-documento p:has(.linea-formato-blanco) {
+    text-align: left;
+  }
+
+}
+
+/* Revisión OCR local */
+#ocr-resultados {
+  padding: 12px;
+  border: 1px solid #b8c4cf;
+  border-radius: 8px;
+  margin-top: 12px;
+}
+
+.ocr-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  overflow-wrap: anywhere;
+}
+
+.ocr-fila input {
+  width: auto;
+  flex-shrink: 0;
+}
+
+#ocr-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow: auto;
+}
+
+#ocr-aviso {
+  color: #334155;
+}
+
+@media print {
+  #importacion-permiso {
+    display: none !important;
+  }
+
+}
+
+#importacion-permiso[hidden], #ocr-resultados[hidden] {
+  display: none !important;
+}
+
+/* Descarga directa independiente del formulario y de la carga de la visita. */
+#descarga-formato-publico {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid var(--cid-line,#d9e4f2);
+  border-radius: 12px;
+}
+
+#descarga-formato-publico h2 {
+  margin-top: 0;
+}
+
+@media (max-width:600px) {
+  #descarga-formato-publico .boton-descarga-formato {
+    width: 100%;
+  }
+
+}
+
+@media print {
+  #descarga-formato-publico {
+    display: none !important;
+  }
+
+}
+
+/* OCR dirigido de fotografías: selección táctil o con ratón. */
+#ocr-zona-foto {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #a6b8ca;
+  border-radius: 8px;
+}
+
+#ocr-zona-foto[hidden],#ocr-zona-editor[hidden] {
+  display: none !important;
+}
+
+#ocr-zona-foto button {
+  margin: 6px 0;
+}
+
+#ocr-zona-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 850px;
+  touch-action: none;
+  cursor: crosshair;
+  border: 1px solid #9ca3af;
+  box-sizing: border-box;
+}
+
+#ocr-zona-recorte {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: 180px;
+  border: 1px solid #9ca3af;
+}
+
+/* Firma propia adjunta: controles de edición fuera del documento impreso. */
+.firma-importacion {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+  background: #f8fafc;
+}
+
+.firma-importacion h3 {
+  margin-top: 0;
+}
+
+.firma-importacion input[type=file] {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.firma-comparacion {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.firma-comparacion>div {
+  min-width: 0;
+  text-align: center;
+}
+
+.firma-comparacion canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 240px;
+  width: auto;
+  height: auto;
+  margin: 8px auto;
+  border: 1px solid #cbd5e1;
+  background: white;
+}
+
+#firma-resultado {
+  background: repeating-conic-gradient(#e5e7eb 0% 25%,white 0% 50%) 0 0/14px 14px;
+}
+
+.firma-confirmacion {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.firma-confirmacion input {
+  width: auto !important;
+  flex-shrink: 0;
+}
+
+#firma-revision[hidden] {
+  display: none !important;
+}
+
+#firma-aplicar:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width:550px) {
+  .firma-comparacion {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+@media print {
+  .firma-importacion {
+    display: none !important;
+  }
+
+}
+
+.firma-ajustes {
+  display: grid;
+  gap: 7px;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+.firma-ajustes input[type=range] {
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.firma-ajustes select {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.firma-ajustes button {
+  justify-self: start;
+}
+
+#firma-color-grupo[hidden],#firma-tinta-grupo[hidden] {
+  display: none !important;
+}
+
+#firma-color {
+  width: 72px;
+  height: 40px;
+  padding: 2px;
+  cursor: pointer;
+}
+
+#firma-original.firma-elegir-color {
+  cursor: crosshair;
+}
+
+.firma-zona {
+  margin-top: 12px;
+}
+
+.firma-zona button {
+  margin: 4px 4px 4px 0;
+}
+
+.firma-zona button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.firma-comparacion #firma-original {
+  max-height: 420px;
+  touch-action: manipulation;
+}
+
+.acciones-referencia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .8rem;
+  margin: .8rem 0;
+}
+
+#visor-original {
+  text-align: center;
+}
+
+#visor-original img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+}
