@@ -24,6 +24,14 @@ app.get('/docente/:token', paginaPrivada('docente.html'));
 app.get('/permiso/:token', paginaPrivada('permiso.html'));
 app.get('/director/:token', paginaPrivada('director.html'));
 
+// El módulo de referencias se administra exclusivamente por importación local.
+app.get(['/firmas-referencia.html','/firmas-referencia.js','/css/firmas-referencia.css','/firmas_referencia_privadas.json'], (req,res) => {
+  res.setHeader('Cache-Control','no-store');
+  res.sendStatus(404);
+});
+
+app.use('/firmas_privadas', (req,res) => res.sendStatus(404));
+
 // Solo se publican los recursos necesarios del OCR, no toda la carpeta node_modules.
 const modulos = path.join(__dirname, '..', 'node_modules');
 for (const [ruta, carpeta] of Object.entries({

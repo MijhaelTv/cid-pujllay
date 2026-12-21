@@ -17,6 +17,7 @@
     <p id="linea2"></p>
     <p id="linea3" class="nota"></p>
     <div id="datos-oficiales"></div>
+    <section id="firma-cotejo" hidden><h2>Cotejo de firma</h2><p id="firma-cotejo-estado"></p><p class="nota">Comparación visual de trazos; no certifica la identidad.</p></section>
     <p>Firma:</p>
     <img id="firma" class="imagen-firma" alt="Firma">
     <section id="anexo-director" class="anexo-director" hidden>
@@ -68,6 +69,10 @@
         }
       } else {
         document.getElementById('titulo').textContent = 'Permiso de uso de imagen';
+        document.getElementById('firma-cotejo').hidden = false;
+        document.getElementById('firma-cotejo-estado').textContent = p.firma_cotejada_en
+          ? 'Similitud aceptada: ' + p.firma_similitud + '/100 · Umbral: ' + p.firma_umbral + ' · Referencia: ' + (p.firma_referencia_id || 'eliminada') + ' · Método: ' + p.firma_algoritmo
+          : 'Sin cotejo de firma (registro anterior).';
         document.getElementById('linea1').textContent = 'Estudiante: ' + p.estudiante_nombre;
         document.getElementById('linea2').textContent = 'Firmado por: ' + p.apoderado_nombre + ' (padre, madre o apoderado)';
         document.getElementById('datos-oficiales').textContent = 'Decisión: ' + (p.autoriza === true ? 'AUTORIZO' : p.autoriza === false ? 'NO AUTORIZO' : 'Sin registro anterior') +

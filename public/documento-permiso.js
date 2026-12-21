@@ -55,9 +55,14 @@ function prepararDocumentoPermiso(config) {
     try {
       const original = await archivos.obtenerOriginal();
       await api(config.url, {method:'POST',body:JSON.stringify({...config.datos(), firma:firma.imagen(), original})});
-      if (config.cotejo) { vista.querySelectorAll('.cotejo-identidad').forEach(x=>x.classList.add('cotejo-ok')); document.getElementById('exito').textContent = 'DNI y nombres coinciden. Permiso registrado.'; boton.textContent='Enviado'; return; }
+      if (config.cotejo) { vista.querySelectorAll('.cotejo-identidad').forEach(x=>x.classList.add('cotejo-ok')); document.getElementById('exito').textContent = 'DNI y nombres coinciden. Similitud de firma aceptada. Permiso registrado.'; boton.textContent='Enviado'; return; }
       preview.hidden = true;
       document.getElementById('exito').textContent = 'Permiso enviado y registrado correctamente.';
-    } catch(e) { error.textContent = e.message; boton.disabled = false; editar.disabled=false; if(config.cotejo && e.codigo==='COTEJO_NO_COINCIDE') { preview.hidden=true; form.hidden=false; importacion.hidden=false; campos.forEach(x=>{x.classList.add('cotejo-error');x.setAttribute('aria-invalid','true');}); campos[0].focus(); } }
+    } catch(e) { error.textContent = e.message; boton.disabled = false; editar.disabled=false; if(config.cotejo && e.codigo==='COTEJO_NO_COINCIDE') { preview.hidden=true; form.hidden=false; importacion.hidden=false; campos.forEach(x=>{x.classList.add('cotejo-error');x.setAttribute('aria-invalid','true');}); campos[0].focus(); }
+      else if(config.cotejo && ['FIRMA_NO_COINCIDE','FIRMA_INVALIDA','FIRMA_SIN_REFERENCIA','FIRMA_REFERENCIA_AMBIGUA'].includes(e.codigo)) {
+        preview.hidden=true; form.hidden=false; importacion.hidden=false;
+        error.scrollIntoView({behavior:'smooth',block:'center'});
+      }
+    }
   };
 }

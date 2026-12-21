@@ -5,7 +5,7 @@ function errorCotejo(codigo) {
   error.codigoCotejo = codigo;
   return error;
 }
-async function cotejar(dni, nombre, consultar = fetch) {
+async function cotejarDatos(dni, nombre, consultar = fetch) {
   const token = (process.env.DECOLECTA_API_TOKEN || '').trim();
   if (!token) throw errorCotejo('TOKEN_FALTANTE');
   if (!/^\d{8}$/.test(dni)) throw errorCotejo('FORMATO_ENTRADA');
@@ -22,6 +22,10 @@ async function cotejar(dni, nombre, consultar = fetch) {
   try { d = await r.json(); } catch (_) { throw errorCotejo('RESPUESTA_NO_JSON'); }
   if (!d || d.document_number !== dni || typeof d.first_name !== 'string' || !d.first_name.trim() || typeof d.first_last_name !== 'string' || typeof d.second_last_name !== 'string') throw errorCotejo('FORMATO_RESPUESTA');
   const nombres = d.first_name, apellidos = `${d.first_last_name} ${d.second_last_name}`;
-  return [normalizar(`${nombres} ${apellidos}`),normalizar(`${apellidos} ${nombres}`)].includes(normalizar(nombre));
+  const alternativas = [...new Set([normalizar(`${nombres} ${apellidos}`),normalizar(`${apellidos} ${nombres}`)])];
+  return {coincide: alternativas.includes(normalizar(nombre)), nombres: alternativas};
 }
-module.exports = {cotejar};
+async function cotejar(dni, nombre, consultar = fetch) {
+  return (await cotejarDatos(dni,nombre,consultar)).coincide;
+}
+module.exports = {cotejar,cotejarDatos,normalizar};

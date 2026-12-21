@@ -16,7 +16,10 @@
     "db:limpieza:simular": "node scripts/limpiar-datos-vencidos.js",
     "db:limpieza:aplicar": "node scripts/limpiar-datos-vencidos.js --apply",
     "db:ugel": "node scripts/cargar-colegios-ugel.js",
-    "db:originales": "node scripts/migrar-originales.js"
+    "db:originales": "node scripts/migrar-originales.js",
+    "db:firmas": "node scripts/migrar-firmas-referencia.js",
+    "firmas:quitar-panel": "node scripts/retirar-panel-firmas.js",
+    "db:firmas:importar": "node scripts/importar-firmas-referencia.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

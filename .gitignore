@@ -1,2 +1,6 @@
 node_modules/
 .env
+
+# Datos privados: no se deben subir a GitHub
+firmas_referencia_privadas.json
+firmas_privadas/

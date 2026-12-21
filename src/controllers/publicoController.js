@@ -1,5 +1,7 @@
 const { validarOriginal } = require('../utils/original-permiso');
-const { cotejar } = require('../utils/decolecta');
+const { cotejarDatos } = require('../utils/decolecta');
+const { cotejarReferencia } = require('../utils/cotejoFirma');
+const firmaModel = require('../models/firmaModel');
 const citaModel = require('../models/citaModel');
 const registroModel = require('../models/registroModel');
 const nivelModel = require('../models/nivelModel');
@@ -164,17 +166,28 @@ async function permisoEnviar(req, res) {
     if (!['padre','madre','apoderado'].includes(parentesco)) throw new ErrorNegocio('Selecciona el parentesco');
     if (typeof req.body.autoriza !== 'boolean') throw new ErrorNegocio('Marca AUTORIZO o NO AUTORIZO');
     if (req.body.consentimiento_cotejo !== true) throw new ErrorNegocio('Confirma el consentimiento para cotejar tus datos');
+    if (req.body.consentimiento_firma !== true) throw new ErrorNegocio('Confirma el consentimiento para comparar tu firma con la referencia registrada');
     const original = validarOriginal(req.body.original);
-    let coincide;
-    try { coincide = await cotejar(dniApoderado, apoderado); }
+    let cotejo;
+    try { cotejo = await cotejarDatos(dniApoderado, apoderado); }
     catch (error) {
       // No registrar DNI, nombres, credenciales, URL ni respuesta del proveedor.
       console.warn('[COTEJO]', error.codigoCotejo || 'ERROR_INTERNO');
       return res.status(503).json({error:'No se pudo verificar la identidad. Inténtalo más tarde.', codigo:'COTEJO_NO_DISPONIBLE'});
     }
-    if (!coincide) return res.status(422).json({error:'El DNI y los nombres del responsable no coinciden. Revisa ambos campos.',codigo:'COTEJO_NO_COINCIDE'});
+    if (!cotejo.coincide) return res.status(422).json({error:'El DNI y los nombres del responsable no coinciden. Revisa ambos campos.',codigo:'COTEJO_NO_COINCIDE'});
+    // Buscar por las alternativas de nombre verificadas por Decolecta, nunca por DNI.
+    let verificacionFirma;
+    try {
+      const resultado = await cotejarReferencia(cotejo, req.body.firma, firmaModel.buscarPorNombres);
+      if (!resultado.ok) return res.status(422).json({error:resultado.error,codigo:resultado.codigo});
+      verificacionFirma = resultado.verificacion;
+    } catch (error) {
+      console.warn('[COTEJO_FIRMA]',error.code || 'ERROR_INTERNO');
+      return res.status(503).json({error:'No se pudo realizar la comparación de firma. Inténtalo más tarde.',codigo:'FIRMA_COTEJO_NO_DISPONIBLE'});
+    }
     await registroModel.crearPermisoApoderado({ citaId: cita.id, estudiante, apoderado, firma: req.body.firma,
-      dniApoderado, dniEstudiante, domicilio, parentesco, autoriza: req.body.autoriza, original });
+      dniApoderado, dniEstudiante, domicilio, parentesco, autoriza: req.body.autoriza, original, verificacionFirma });
     res.status(201).json({ ok: true });
   } catch (error) {
     responderError(res, error, 'Ocurrió un error. Inténtalo de nuevo.',
