@@ -19,20 +19,28 @@
     "db:originales": "node scripts/migrar-originales.js",
     "db:firmas": "node scripts/migrar-firmas-referencia.js",
     "firmas:quitar-panel": "node scripts/retirar-panel-firmas.js",
-    "db:firmas:importar": "node scripts/importar-firmas-referencia.js"
+    "db:firmas:importar": "node scripts/importar-firmas-referencia.js",
+    "firmas:ia:probar": "node --test tests/cotejo-firmas-ia.test.js",
+    "firmas:ia:comparar": "node scripts/comparar-firmas-ia.js",
+    "firmas:ia:validar": "node scripts/validar-firmas-ia.js",
+    "db:firmas:muestras": "node scripts/migrar-firmas-muestras.js",
+    "db:firmas:muestras:listar": "node scripts/listar-firmas-muestras.js",
+    "db:firmas:muestras:importar": "node scripts/importar-firmas-muestras.js",
+    "firmas:muestras:probar": "node --test tests/cotejo-firmas-muestras.test.js"
   },
   "dependencies": {
+    "@tesseract.js-data/spa": "1.0.0",
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-rate-limit": "^7.4.0",
     "jsonwebtoken": "^9.0.2",
+    "onnxruntime-node": "1.22.0",
+    "pdfjs-dist": "5.4.624",
     "pg": "^8.12.0",
     "tesseract.js": "6.0.1",
-    "tesseract.js-core": "6.0.0",
-    "@tesseract.js-data/spa": "1.0.0",
-    "pdfjs-dist": "5.4.624"
+    "tesseract.js-core": "6.0.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.4"

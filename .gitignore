@@ -4,3 +4,12 @@ node_modules/
 # Datos privados: no se deben subir a GitHub
 firmas_referencia_privadas.json
 firmas_privadas/
+
+# Pares privados de validación de firmas (no ir a GitHub)
+firmas_validacion_privadas.json
+*.pth
+.venv/
+__pycache__/
+
+# Exportaciones locales de muestras manuscritas (incluye descargas renombradas)
+firmas_muestras_privadas*.json

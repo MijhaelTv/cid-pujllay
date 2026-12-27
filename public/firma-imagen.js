@@ -204,6 +204,25 @@
   if(typeof module==='object'&&module.exports)module.exports={limpiarAutomatico,limpiarPixeles,limpiarMulticolor,limpiarTintaAzul,esFondoBlanco,limpiarPapelBlanco};else {root.limpiarAutomaticoFirma=limpiarAutomatico;root.limpiarPixelesFirma=limpiarPixeles;root.limpiarMulticolorFirma=limpiarMulticolor;root.limpiarTintaAzulFirma=limpiarTintaAzul;root.esFondoBlancoFirma=esFondoBlanco;root.limpiarPapelBlancoFirma=limpiarPapelBlanco;}
 })(typeof globalThis!=='undefined'?globalThis:this);
 
+// Ruta de rasterizado común: tanto un dibujo en Canvas como un archivo
+// decodificado son superficies RGBA. El mismo motor automático detecta tinta,
+// conserva los píxeles observados y recorta los márgenes antes de encuadrar.
+function recortarFirmaCanvas(src,motor=limpiarAutomaticoFirma,opciones={}){
+  const ctx=src.getContext('2d'),pix=ctx.getImageData(0,0,src.width,src.height);
+  const r=motor(pix.data,src.width,src.height,opciones);
+  // Revisar antes de ampliar para no convertir un punto o una marca diminuta
+  // en una firma aparente. Mismo criterio para dibujo e imagen limpiada.
+  let tinta=0;
+  for(let i=3;i<r.datos.length;i+=4)if(r.datos[i]>=42)tinta++;
+  if(r.w<12||r.h<8||tinta<35)throw Error('La firma es demasiado pequeña. Usa una firma legible y deja margen alrededor de los trazos.');
+  pix.data.set(r.datos);
+  const tmp=document.createElement('canvas');tmp.width=src.width;tmp.height=src.height;
+  tmp.getContext('2d').putImageData(pix,0,0);
+  const rec=document.createElement('canvas');rec.width=r.w;rec.height=r.h;
+  rec.getContext('2d').drawImage(tmp,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+  return rec;
+}
+
 function prepararFirmaImagen(firma,form){
   const $=id=>document.getElementById(id);
   const archivo=$('firma-archivo'), original=$('firma-original'),resultado=$('firma-resultado'),panel=$('firma-revision'), confirma=$('firma-confirmar-propia'), aplicar=$('firma-aplicar'),aviso=$('firma-aviso');
@@ -290,14 +309,10 @@ function prepararFirmaImagen(firma,form){
         reducido.width=Math.max(1,Math.round(src.width*k));reducido.height=Math.max(1,Math.round(src.height*k));
         reducido.getContext('2d').drawImage(src,0,0,reducido.width,reducido.height);src=reducido;
       }
-      const ctx=src.getContext('2d'),pix=ctx.getImageData(0,0,src.width,src.height);
       const opciones={umbral:Number(sensibilidad.value),intensidad:Number(intensidad.value),tintaClara:tinta.value==='clara'};
       if(modo.value==='color')opciones.colorTinta=color.value.slice(1).match(/.{2}/g).map(v=>parseInt(v,16));
       const motor=modo.value==='auto'?limpiarAutomaticoFirma:modo.value==='blanco'?limpiarPapelBlancoFirma:modo.value==='azul'?limpiarTintaAzulFirma:modo.value==='luz'?limpiarPixelesFirma:limpiarMulticolorFirma;
-      const r=motor(pix.data,src.width,src.height,opciones);
-      pix.data.set(r.datos);const tmp=document.createElement('canvas');tmp.width=src.width;tmp.height=src.height;tmp.getContext('2d').putImageData(pix,0,0);
-      const rec=document.createElement('canvas');rec.width=r.w;rec.height=r.h;
-      rec.getContext('2d').drawImage(tmp,r.x,r.y,r.w,r.h,0,0,r.w,r.h);
+      const rec=recortarFirmaCanvas(src,motor,opciones);
       pintar(resultado,rec);candidato=rec;
       aviso.textContent=(modo.value==='auto'?'Procesamiento automático terminado. ':'')+'Compara el resultado con el original. Confirma únicamente si conserva tus trazos y no incluye manchas ni otro contenido.';
     }catch(e){aviso.textContent=e.message||'No se pudo procesar la firma. Ajusta los controles o dibújala.';}

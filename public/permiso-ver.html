@@ -71,7 +71,8 @@
         document.getElementById('titulo').textContent = 'Permiso de uso de imagen';
         document.getElementById('firma-cotejo').hidden = false;
         document.getElementById('firma-cotejo-estado').textContent = p.firma_cotejada_en
-          ? 'Similitud aceptada: ' + p.firma_similitud + '/100 · Umbral: ' + p.firma_umbral + ' · Referencia: ' + (p.firma_referencia_id || 'eliminada') + ' · Método: ' + p.firma_algoritmo
+          ? 'Similitud aceptada: ' + p.firma_similitud + '/100 · Umbral: ' + p.firma_umbral + ' · Referencia: ' + (p.firma_referencia_id || 'eliminada') + ' · Método: ' + p.firma_algoritmo +
+            (p.firma_muestras_evaluadas ? ' · Muestras evaluadas: ' + p.firma_muestras_evaluadas + ' · Mejor coincidencia: ' + (p.firma_muestra_origen === 'canvas' ? 'Canvas #' + (p.firma_muestra_id || 'eliminada') : 'referencia original') : '')
           : 'Sin cotejo de firma (registro anterior).';
         document.getElementById('linea1').textContent = 'Estudiante: ' + p.estudiante_nombre;
         document.getElementById('linea2').textContent = 'Firmado por: ' + p.apoderado_nombre + ' (padre, madre o apoderado)';

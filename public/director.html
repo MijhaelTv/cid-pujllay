@@ -29,7 +29,7 @@
 <p><strong>Nota:</strong> Las grabaciones a docentes en el Centro de Investigación y Desarrollo “PUJLLAY” no están permitidas.</p><p>Fecha de emisión: <span id="fecha-documento"></span></p>
 <div class="area-firma"><canvas id="firma" class="canvas-firma" width="420" height="160"></canvas><div class="solo-edicion"><button class="btn" type="button" id="borrar">Borrar firma</button></div><strong>FIRMA DEL DIRECTOR(A)</strong></div></article></div><section class="firma-importacion solo-edicion" aria-labelledby="firma-importar-titulo">
   <h3 id="firma-importar-titulo">Firmar sin imprimir: adjuntar mi firma</h3>
-  <p class="nota">Puedes dibujar arriba con el dedo o ratón, o elegir una foto o PDF independiente que contenga únicamente tu propia firma. No uses firmas de otras personas ni extraigas firmas de permisos ya firmados. Revisa primero todos los datos del permiso.</p>
+  <p class="nota">La firma dibujada también se limpia, recorta y centra al previsualizar. Puedes dibujar arriba con el dedo o ratón, o elegir una foto o PDF independiente que contenga únicamente tu propia firma. No uses firmas de otras personas ni extraigas firmas de permisos ya firmados. Revisa primero todos los datos del permiso.</p>
   <label for="firma-archivo">Imagen o PDF de mi firma</label><input id="firma-archivo" type="file" accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf">
   <p class="nota">JPG, PNG o PDF de una página; máximo 10 MB. Procesamiento local. No se guarda una firma reutilizable.</p>
   <p id="firma-aviso" role="status" aria-live="polite"></p>
@@ -48,7 +48,7 @@
 
 <div class="acciones-documento solo-edicion"><button class="btn" type="submit">Previsualizar permiso</button></div></form>
 <section id="previsualizacion" hidden><h2>Revisa tu permiso antes de enviarlo</h2><p>Revisa los datos y la firma. Puedes volver a editar o guardar una copia en PDF.</p><div id="documento-vista"></div><div class="acciones-documento"><button class="btn" type="button" id="editar">Corregir datos</button><button class="btn" type="button" id="descargar">Descargar como PDF (imprimir)</button><button class="btn" type="button" id="enviar">Confirmar y enviar</button></div></section></div><p id="exito" class="exito" role="status"></p>
-<script src="/comun.js?v=6"></script><script src="/firma.js?v=6"></script><script src="/firma-imagen.js?v=12"></script><script src="/importacion-permiso.js?v=5"></script><script src="/ocr-campos.js?v=4"></script><script src="/ocr-permiso.js?v=9"></script><script src="/documento-permiso.js?v=6"></script><script>
+<script src="/comun.js?v=6"></script><script src="/firma.js?v=7"></script><script src="/firma-imagen.js?v=13"></script><script src="/importacion-permiso.js?v=5"></script><script src="/ocr-campos.js?v=4"></script><script src="/ocr-permiso.js?v=9"></script><script src="/documento-permiso.js?v=8"></script><script>
 const token=location.pathname.split('/').pop(),url='/api/publico/director/'+token;
 prepararDocumentoPermiso({url,datos:()=>({director_nombre:document.getElementById('director').value,director_dni:document.getElementById('director_dni').value})});
 document.getElementById('fecha-documento').textContent=new Intl.DateTimeFormat('es-PE',{day:'numeric',month:'long',year:'numeric',timeZone:'America/Lima'}).format(new Date());

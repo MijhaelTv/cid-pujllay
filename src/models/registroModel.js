@@ -94,10 +94,11 @@ async function crearPermisoApoderado({ citaId, estudiante, apoderado, firma, dni
   try {
     await cliente.query('BEGIN');
     const { rows } = await cliente.query(
-      `INSERT INTO permisos_apoderado (cita_id, estudiante_nombre, apoderado_nombre, firma, apoderado_dni, estudiante_dni, apoderado_domicilio, parentesco, autoriza, original_archivo, original_tipo, firma_referencia_id, firma_similitud, firma_umbral, firma_algoritmo, firma_cotejada_en)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now()) RETURNING id`,
+      `INSERT INTO permisos_apoderado (cita_id, estudiante_nombre, apoderado_nombre, firma, apoderado_dni, estudiante_dni, apoderado_domicilio, parentesco, autoriza, original_archivo, original_tipo, firma_referencia_id, firma_similitud, firma_umbral, firma_algoritmo, firma_cotejada_en, firma_muestra_id, firma_muestra_origen, firma_muestras_evaluadas)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now(), $16, $17, $18) RETURNING id`,
       [citaId, estudiante, apoderado, firma, dniApoderado, dniEstudiante, domicilio, parentesco, autoriza, original.bytes || null, original.tipo || null,
-       verificacionFirma.id, verificacionFirma.puntaje, verificacionFirma.umbral, verificacionFirma.version]
+       verificacionFirma.id, verificacionFirma.puntaje, verificacionFirma.umbral, verificacionFirma.version,
+       verificacionFirma.muestraId ?? null, verificacionFirma.muestraOrigen ?? null, verificacionFirma.muestrasEvaluadas ?? null]
     );
     const permisoId = rows[0].id;
     const enlazado = await cliente.query(
@@ -128,7 +129,7 @@ async function crearPermisoApoderado({ citaId, estudiante, apoderado, firma, dni
 
 async function obtenerPermisoApoderado(citaId, permisoId) {
   const { rows } = await pool.query(
-    `SELECT p.id, p.estudiante_nombre, p.apoderado_nombre, p.apoderado_dni, p.estudiante_dni, p.apoderado_domicilio, p.parentesco, p.autoriza, p.firma, p.firmado_en, p.firma_referencia_id, p.firma_similitud, p.firma_umbral, p.firma_algoritmo, p.firma_cotejada_en, (p.original_archivo IS NOT NULL) AS tiene_original,
+    `SELECT p.id, p.estudiante_nombre, p.apoderado_nombre, p.apoderado_dni, p.estudiante_dni, p.apoderado_domicilio, p.parentesco, p.autoriza, p.firma, p.firmado_en, p.firma_referencia_id, p.firma_similitud, p.firma_umbral, p.firma_algoritmo, p.firma_cotejada_en, p.firma_muestra_id, p.firma_muestra_origen, p.firma_muestras_evaluadas, (p.original_archivo IS NOT NULL) AS tiene_original,
             to_char(c.fecha, 'YYYY-MM-DD') AS fecha,
             COALESCE(f.institucion, c.institucion) AS institucion
      FROM permisos_apoderado p

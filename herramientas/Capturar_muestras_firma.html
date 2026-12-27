@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Muestras privadas · CID PUJLLAY</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18344b;background:#eef3f6}
+*{box-sizing:border-box}body{margin:0;padding:24px}main{max-width:720px;margin:auto;background:white;padding:28px;border:1px solid #ccdce5;border-radius:12px;box-shadow:0 8px 30px #17354c12}
+h1{font-size:1.5rem;line-height:1.2;margin:0 0 10px}p{line-height:1.5;margin:8px 0 18px}.nota{color:#4d5f70;font-size:14px}.grupo{display:grid;grid-template-columns:130px 1fr;gap:12px}label{display:block;font-weight:600;margin:0 0 14px}input:not([type=checkbox]){display:block;width:100%;padding:11px;border:1px solid #9eafbe;border-radius:6px;margin-top:6px;font:inherit}canvas{display:block;width:100%;aspect-ratio:420/160;border:1px solid #8499ac;border-radius:6px;background:white;touch-action:none;cursor:crosshair}button{border:1px solid #194b72;background:#194b72;color:white;padding:10px 14px;border-radius:6px;font:inherit;font-weight:600;cursor:pointer}button.secundario{background:white;color:#194b72}button:disabled{opacity:.5;cursor:not-allowed}.acciones{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 18px}.paso{font-weight:700;margin:10px 0}.ok{padding:12px 14px;background:#e9f6ed;border:1px solid #b4dac0;border-radius:6px;color:#155333}.estado{min-height:1.3em;color:#194b72}.aviso{background:#f3f7fa;border-left:4px solid #466e91;padding:9px 12px;font-size:14px}.consentimiento{display:flex;gap:8px;font-size:14px;align-items:flex-start}.consentimiento input{margin-top:4px}button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #80b4e7;outline-offset:2px}@media(max-width:500px){body{padding:12px}main{padding:18px}.grupo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Registrar muestras de firma dibujada</h1>
+<p class="nota">Herramienta de uso local. No se conecta a Internet ni a PostgreSQL. El archivo que descarga contiene información privada.</p>
+<div class="grupo">
+<label>ID de referencia<input id="id" type="number" min="1" max="2147483647" step="1" placeholder="ID de Neon"></label>
+<label>Nombre completo<input id="nombre" type="text" maxlength="100" autocomplete="off" placeholder="Tal como está registrado"></label>
+</div>
+<label class="consentimiento"><input id="consentimiento" type="checkbox"> Confirmo que el titular está presente, autoriza estas muestras y dibujará él mismo sus tres firmas independientes.</label>
+<div class="paso" id="paso">Muestra 1 de 3</div>
+<canvas id="firma" width="420" height="160" aria-label="Área para dibujar la firma"></canvas>
+<div class="acciones">
+<button id="limpiar" class="secundario" type="button">Borrar dibujo</button>
+<button id="guardar" type="button" disabled>Guardar muestra</button>
+<button id="reiniciar" class="secundario" type="button">Reiniciar las tres</button>
+</div>
+<p id="estado" class="estado" role="status" aria-live="polite">Ingresa el ID y nombre y confirma la autorización.</p>
+<button type="button" id="descargar" disabled>Descargar archivo privado JSON</button>
+<p class="aviso">Realiza tres firmas nuevas de manera natural; no calques la fotografía. Mantén el JSON en una carpeta privada, fuera del repositorio y de <code>public/</code>.</p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('firma'), ctx=canvas.getContext('2d');
+let muestras=[],puntero=null,movido=false,ultimo=null;
+const valido=()=>Number.isInteger(Number($('id').value))&&Number($('id').value)>0&&Number($('id').value)<=2147483647&&$('nombre').value.trim().length>=3&&$('consentimiento').checked;
+const estado=texto=>$('estado').textContent=texto;
+function reiniciarDibujo(){ctx.clearRect(0,0,420,160);ctx.lineWidth=2.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#111';puntero=null;movido=false;ultimo=null;actualizar();}
+function actualizar(){
+  $('id').disabled=muestras.length>0;$('nombre').disabled=muestras.length>0;$('consentimiento').disabled=muestras.length>0;
+  $('paso').textContent=muestras.length===3?'Tres muestras listas':'Muestra '+(muestras.length+1)+' de 3';
+  $('guardar').disabled=!(valido()&&movido&&puntero===null&&muestras.length<3);
+  $('limpiar').disabled=muestras.length===3;$('descargar').disabled=!(valido()&&muestras.length===3);
+}
+function punto(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*420/r.width,y:(e.clientY-r.top)*160/r.height};}
+canvas.addEventListener('pointerdown',e=>{
+  if(!valido()||muestras.length===3||puntero!==null||e.button!==0)return;
+  e.preventDefault();puntero=e.pointerId;ultimo=punto(e);canvas.setPointerCapture(e.pointerId);actualizar();
+});
+canvas.addEventListener('pointermove',e=>{
+  if(puntero!==e.pointerId)return;
+  const p=punto(e);ctx.beginPath();ctx.moveTo(ultimo.x,ultimo.y);ctx.lineTo(p.x,p.y);ctx.stroke();movido=movido||Math.hypot(p.x-ultimo.x,p.y-ultimo.y)>.25;ultimo=p;e.preventDefault();actualizar();
+});
+const terminar=e=>{if(e.pointerId===puntero){puntero=null;ultimo=null;actualizar();}};
+for(const tipo of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(tipo,terminar);
+$('limpiar').onclick=()=>{reiniciarDibujo();estado('Dibujo borrado. Firma de nuevo.');};
+function suficiente(){
+  const data=ctx.getImageData(0,0,420,160).data;let c=0,x0=420,y0=160,x1=-1,y1=-1;
+  for(let y=0;y<160;y++)for(let x=0;x<420;x++){const i=(y*420+x)*4;if(data[i+3]>50){c++;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}}
+  return c>=35&&x1-x0>=12&&y1-y0>=8;
+}
+$('guardar').onclick=()=>{
+  if(!valido()||!movido||muestras.length>=3||puntero!==null)return;
+  if(!suficiente()){estado('El dibujo es demasiado pequeño. Dibuja una firma legible.');return;}
+  const png=canvas.toDataURL('image/png');
+  if(muestras.includes(png)){estado('Dibuja una firma nueva, no repitas la misma imagen.');return;}
+  muestras.push(png);reiniciarDibujo();
+  estado(muestras.length===3?'Muestras listas. Descarga el JSON privado.':'Muestra '+muestras.length+' guardada. Dibuja otra firma independiente.');
+};
+$('reiniciar').onclick=()=>{if(muestras.length&&!confirm('¿Descartar las muestras guardadas?'))return;muestras=[];reiniciarDibujo();estado('Muestras eliminadas de esta sesión.');};
+$('descargar').onclick=()=>{
+  if(!valido()||muestras.length!==3)return;
+  const datos={version:1,autorizadas:true,referenciaId:Number($('id').value),nombre:$('nombre').value.trim(),muestras};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(datos)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='firmas_muestras_privadas.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  estado('JSON generado. Guárdalo de forma privada; no lo subas a GitHub.');
+};
+for(const id of ['id','nombre','consentimiento'])$(id).addEventListener('input',actualizar);
+reiniciarDibujo();
+</script>
+</body>
+</html>
