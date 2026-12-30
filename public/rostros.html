@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Referencias faciales · CID PUJLLAY</title><link rel="stylesheet" href="/estilos.css?v=10"><link rel="stylesheet" href="/admin-theme.css?v=9"><link rel="stylesheet" href="/css/rostro.css?v=1"><script src="/responsive.js" defer></script></head>
+<body class="cid-admin"><nav id="nav"></nav><h1><img class="logo-institucional" src="/img/logo-pujllay.png" alt="CID PUJLLAY"> Referencias faciales</h1>
+<p class="nota">Prueba local: registra únicamente adultos presentes que hayan autorizado participar. La referencia facial se vincula al nombre completo y un ID interno. No se guardan fotos ni vídeo.</p>
+<p id="error" class="error" role="alert"></p>
+<main id="contenido" hidden>
+<section class="rostro-panel" id="camara-rostro"><h2>Registrar referencia</h2>
+<form id="datos"><label for="nombre">Nombre completo</label><input id="nombre" required maxlength="100" autocomplete="off" placeholder="Nombres y apellidos"></form><video playsinline muted hidden aria-label="Vista de cámara"></video><p role="status" aria-live="polite">Completa los datos e inicia el registro.</p><div class="rostro-acciones"><button type="button" data-iniciar>Registrar con cámara</button><button type="button" data-cancelar hidden>Cancelar</button></div></section>
+<section><h2>Referencias registradas</h2><p class="nota">Retirar una referencia elimina su plantilla biométrica e impide nuevas verificaciones. Los permisos anteriores conservan su constancia.</p><div class="tabla-scroll"><table><thead><tr><th>ID</th><th>Nombre</th><th>Fecha de registro</th><th>Acción</th></tr></thead><tbody id="referencias"></tbody></table></div><p id="vacio" hidden>No hay referencias registradas.</p></section>
+</main><script src="/comun.js?v=10"></script><script src="/rostro-camara.js?v=1"></script><script src="/rostros.js?v=2"></script></body></html>

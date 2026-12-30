@@ -134,7 +134,7 @@ function barraNav(activa) {
   const nav = document.getElementById('nav');
   if (!nav) return;
   const enlaces = [
-    ['panel', 'Inicio', '/panel.html'], ['solicitudes', 'Solicitudes', '/solicitudes.html'], ['semana', 'Citas de la semana', '/semana.html'], ['colegios', 'Lista de colegios', '/colegios.html'],
+    ['panel', 'Inicio', '/panel.html'], ['solicitudes', 'Solicitudes', '/solicitudes.html'], ['semana', 'Citas de la semana', '/semana.html'], ['colegios', 'Lista de colegios', '/colegios.html'], ['rostros','Referencias faciales','/rostros.html'],
     ['dia', 'Día', '/dia.html'], ['citas', 'Citas', '/citas.html'],
 
   ];

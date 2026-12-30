@@ -10,6 +10,7 @@ app.set('trust proxy', 1); // Render usa un proxy: necesario para HTTPS y para l
 const jsonPequeno = express.json({limit:'300kb'});
 app.use((req,res,next)=>{
   if(req.method==='POST' && /^\/api\/publico\/(permiso|director)\/[a-f0-9]{48}\/?$/.test(req.path)) return next();
+  if(req.method==='POST' && (/^\/api\/publico\/(permiso|director)\/[a-f0-9]{48}\/rostro\/captura$/.test(req.path)||req.path==='/api/rostros/captura'))return next();
   jsonPequeno(req,res,next);
 });
 app.use(cookieParser());
@@ -18,6 +19,7 @@ app.use(cookieParser());
 const paginaPrivada = (archivo) => (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
+  res.setHeader('Referrer-Policy','no-referrer');
   res.sendFile(path.join(carpetaPublica, archivo));
 };
 app.get('/docente/:token', paginaPrivada('docente.html'));
@@ -43,11 +45,12 @@ for (const [ruta, carpeta] of Object.entries({
 app.use(express.static(carpetaPublica, {
   // Las paginas con sesion no se guardan en la cache del navegador
   setHeaders: (res, archivo) => {
-    if (/(panel|solicitudes|colegios|semana|dia|cita|citas|configuracion|permiso-ver)\.html$/.test(archivo)) res.setHeader('Cache-Control', 'no-store');
+    if (/(panel|solicitudes|colegios|semana|dia|cita|citas|configuracion|rostros|permiso-ver)\.html$/.test(archivo)) res.setHeader('Cache-Control', 'no-store');
   }
 }));
 
 app.use('/api', (req, res, next) => {
+  res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Cache-Control', 'no-store'); // las respuestas de la API nunca se guardan
   next();
 });

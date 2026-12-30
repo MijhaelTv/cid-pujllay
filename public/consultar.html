@@ -5,7 +5,7 @@
 <form id="consulta"><label>Código de consulta <input id="codigo" maxlength="18" autocomplete="off" required placeholder="Ej. A1B2C3D4E5F6071829"></label>
 <label>Celular <input id="celular" type="tel" maxlength="20" required placeholder="987654321"></label><button class="btn" type="submit">Ver mi solicitud</button></form>
 <p class="error" id="error" role="alert"></p><p><a href="/reservar.html">Volver a reservas</a></p>
-<script src="/comun.js?v=6"></script><script>
+<script src="/comun.js?v=10"></script><script>
 document.getElementById('consulta').addEventListener('submit', async (e) => {
  e.preventDefault(); const error=document.getElementById('error'); error.textContent='';
  try {const d=await api('/api/publico/consultar-solicitud',{method:'POST',body:JSON.stringify({codigo:document.getElementById('codigo').value,celular:document.getElementById('celular').value})});

@@ -69,36 +69,33 @@ async function listarPermisosParaDirector(citaId) {
 }
 
 // ----- Permiso del director -----
-async function guardarDirector(citaId, nombre, firma, dni, original = {}) {
+async function guardarDirector(citaId, nombre, dni, original = {}, rostro) {
   await pool.query(
-    `INSERT INTO permisos_director (cita_id, director_nombre, firma, director_dni, verificado, verificado_en, original_archivo, original_tipo)
-     VALUES ($1, $2, $3, $4, TRUE, now(), $5, $6)
-     ON CONFLICT (cita_id) DO UPDATE SET
-       director_nombre = EXCLUDED.director_nombre, firma = EXCLUDED.firma, director_dni = EXCLUDED.director_dni, firmado_en = now(), verificado = TRUE, verificado_en = now(), original_archivo=EXCLUDED.original_archivo, original_tipo=EXCLUDED.original_tipo`,
-    [citaId, nombre, firma, dni, original.bytes || null, original.tipo || null]
+    `INSERT INTO permisos_director (cita_id,director_nombre,director_dni,verificado,verificado_en,original_archivo,original_tipo,rostro_referencia_id,rostro_similitud,rostro_umbral,rostro_modelo,rostro_parpadeos,rostro_verificado_en)
+     VALUES ($1,$2,$3,TRUE,now(),$4,$5,$6,$7,$8,$9,$10,now())
+     ON CONFLICT (cita_id) DO UPDATE SET director_nombre=EXCLUDED.director_nombre,director_dni=EXCLUDED.director_dni,firma=NULL,firmado_en=now(),verificado=TRUE,verificado_en=now(),original_archivo=EXCLUDED.original_archivo,original_tipo=EXCLUDED.original_tipo,rostro_referencia_id=EXCLUDED.rostro_referencia_id,rostro_similitud=EXCLUDED.rostro_similitud,rostro_umbral=EXCLUDED.rostro_umbral,rostro_modelo=EXCLUDED.rostro_modelo,rostro_parpadeos=EXCLUDED.rostro_parpadeos,rostro_verificado_en=now()`,
+    [citaId,nombre,dni,original.bytes||null,original.tipo||null,rostro.id,rostro.similitud,rostro.umbral,rostro.modelo,rostro.parpadeos]
   );
   await pool.query(`UPDATE colegios SET director_nombre=$2 WHERE id=(SELECT colegio_id FROM formularios_docente WHERE cita_id=$1)`,[citaId,nombre]);
 }
 
 async function obtenerDirector(citaId) {
   const { rows } = await pool.query(
-    'SELECT director_nombre, director_dni, firma, firmado_en, (original_archivo IS NOT NULL) AS tiene_original FROM permisos_director WHERE cita_id = $1', [citaId]);
+    'SELECT director_nombre, director_dni, firma, firmado_en, rostro_referencia_id, rostro_similitud, rostro_umbral, rostro_modelo, rostro_parpadeos, rostro_verificado_en, (original_archivo IS NOT NULL) AS tiene_original FROM permisos_director WHERE cita_id = $1', [citaId]);
   return rows[0] || null;
 }
 
 // ----- Permiso del apoderado -----
 // Guarda el permiso y lo enlaza con la lista: si el estudiante ya estaba en la lista
 // (agregado a mano), recibe su punto verde; si no, se agrega solo.
-async function crearPermisoApoderado({ citaId, estudiante, apoderado, firma, dniApoderado, dniEstudiante, domicilio, parentesco, autoriza, original = {}, verificacionFirma }) {
+async function crearPermisoApoderado({ citaId, estudiante, apoderado, dniApoderado, dniEstudiante, domicilio, parentesco, autoriza, original = {}, rostro }) {
   const cliente = await pool.connect();
   try {
     await cliente.query('BEGIN');
     const { rows } = await cliente.query(
-      `INSERT INTO permisos_apoderado (cita_id, estudiante_nombre, apoderado_nombre, firma, apoderado_dni, estudiante_dni, apoderado_domicilio, parentesco, autoriza, original_archivo, original_tipo, firma_referencia_id, firma_similitud, firma_umbral, firma_algoritmo, firma_cotejada_en, firma_muestra_id, firma_muestra_origen, firma_muestras_evaluadas)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, now(), $16, $17, $18) RETURNING id`,
-      [citaId, estudiante, apoderado, firma, dniApoderado, dniEstudiante, domicilio, parentesco, autoriza, original.bytes || null, original.tipo || null,
-       verificacionFirma.id, verificacionFirma.puntaje, verificacionFirma.umbral, verificacionFirma.version,
-       verificacionFirma.muestraId ?? null, verificacionFirma.muestraOrigen ?? null, verificacionFirma.muestrasEvaluadas ?? null]
+      `INSERT INTO permisos_apoderado (cita_id,estudiante_nombre,apoderado_nombre,apoderado_dni,estudiante_dni,apoderado_domicilio,parentesco,autoriza,original_archivo,original_tipo,rostro_referencia_id, rostro_similitud, rostro_umbral, rostro_modelo, rostro_parpadeos, rostro_verificado_en)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,now()) RETURNING id`,
+      [citaId,estudiante,apoderado,dniApoderado,dniEstudiante,domicilio,parentesco,autoriza,original.bytes||null,original.tipo||null,rostro.id,rostro.similitud,rostro.umbral,rostro.modelo,rostro.parpadeos]
     );
     const permisoId = rows[0].id;
     const enlazado = await cliente.query(
@@ -129,7 +126,7 @@ async function crearPermisoApoderado({ citaId, estudiante, apoderado, firma, dni
 
 async function obtenerPermisoApoderado(citaId, permisoId) {
   const { rows } = await pool.query(
-    `SELECT p.id, p.estudiante_nombre, p.apoderado_nombre, p.apoderado_dni, p.estudiante_dni, p.apoderado_domicilio, p.parentesco, p.autoriza, p.firma, p.firmado_en, p.firma_referencia_id, p.firma_similitud, p.firma_umbral, p.firma_algoritmo, p.firma_cotejada_en, p.firma_muestra_id, p.firma_muestra_origen, p.firma_muestras_evaluadas, (p.original_archivo IS NOT NULL) AS tiene_original,
+    `SELECT p.id, p.estudiante_nombre, p.apoderado_nombre, p.apoderado_dni, p.estudiante_dni, p.apoderado_domicilio, p.parentesco, p.autoriza, p.firma, p.firmado_en, p.firma_referencia_id, p.firma_similitud, p.firma_umbral, p.firma_algoritmo, p.firma_cotejada_en, p.firma_muestra_id, p.firma_muestra_origen, p.firma_muestras_evaluadas, p.rostro_referencia_id, p.rostro_similitud, p.rostro_umbral, p.rostro_modelo, p.rostro_parpadeos, p.rostro_verificado_en, (p.original_archivo IS NOT NULL) AS tiene_original,
             to_char(c.fecha, 'YYYY-MM-DD') AS fecha,
             COALESCE(f.institucion, c.institucion) AS institucion
      FROM permisos_apoderado p

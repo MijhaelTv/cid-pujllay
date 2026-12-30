@@ -26,4 +26,10 @@ router.post('/permiso/:token', limitador(12, 15, 'Demasiados intentos. Espera 15
 router.get('/director/:token', controller.directorVer);
 router.post('/director/:token', limitarEnvios, jsonPermiso, controller.directorEnviar);
 
+const limiteInicio=limitador(25,15,'Demasiados intentos de identidad. Espera 15 minutos.');
+const limiteCamara=limitador(500,15,'Demasiadas capturas. Espera 15 minutos.');
+for(const tipo of ['permiso','director']){
+  router.post('/'+tipo+'/:token/rostro/iniciar',limiteInicio,controller.iniciarRostro(tipo));
+  router.post('/'+tipo+'/:token/rostro/captura',limiteCamara,json({limit:'700kb'}),controller.capturarRostro(tipo));
+}
 module.exports = router;

@@ -1,0 +1,12 @@
+.rostro-panel{max-width:720px;margin:1.25rem auto;padding:1.35rem;border:1px solid #a7bbca;border-radius:14px;background:#f3f8fb;color:#17344a}
+.rostro-panel h2{margin:0 0 .6rem;color:#17344a}
+.rostro-panel video{display:block;width:min(100%,320px);aspect-ratio:1;object-fit:cover;transform:scaleX(-1);margin:1rem auto;border:3px solid #285575;border-radius:18px;background:#152c40}
+.rostro-panel video[hidden],.rostro-panel [hidden]{display:none!important}
+.rostro-panel [role=status]{padding:12px;background:#e2eef5;color:#17344a;border-radius:8px;min-height:46px}
+.rostro-panel .rostro-acciones{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.rostro-panel .rostro-acciones button{background:#235978;color:white;border:0;padding:10px 16px;border-radius:8px;cursor:pointer}
+.rostro-panel button:disabled{opacity:.6;cursor:not-allowed}
+.rostro-panel label{display:block;margin:.7rem 0}
+.rostro-panel input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;padding:9px;border-radius:6px;border:1px solid #7790a3;background:white;color:#152c40}
+.rostro-evidencia{padding:12px;border-left:4px solid #27816d;background:#e8f6f1;color:#153c34}
+@media print{.rostro-panel,.rostro-acciones{display:none!important}}

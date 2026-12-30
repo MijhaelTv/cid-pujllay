@@ -1,7 +1,7 @@
 const { validarOriginal } = require('../utils/original-permiso');
 const { cotejarDatos } = require('../utils/decolecta');
-const { cotejarReferencia } = require('../utils/cotejoFirma');
-const firmaModel = require('../models/firmaModel');
+const reto = require('../utils/retoFacial');
+const rostroModel = require('../models/rostroModel');
 const citaModel = require('../models/citaModel');
 const registroModel = require('../models/registroModel');
 const nivelModel = require('../models/nivelModel');
@@ -12,8 +12,6 @@ const { limpiar, fechaValida, esDiaHabil, normalizarCelular, idValido } = requir
 
 // Controlador de las paginas PUBLICAS (sin login): se entra solo con el enlace secreto o para reservar
 
-const FIRMA_PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
-const firmaValida = (f) => typeof f === 'string' && f.length > 500 && f.length < 250000 && FIRMA_PNG.test(f);
 const MAX_DIAS_ANTICIPACION = 120;
 
 // ---------- Reservar ----------
@@ -148,51 +146,51 @@ async function permisoVer(req, res) {
   catch (error) { responderError(res, error, 'Ocurrió un error. Inténtalo de nuevo.'); }
 }
 
-async function permisoEnviar(req, res) {
-  try {
-    const cita = await cargar(req, 'permiso', { envio: true });
-    const estudiante = limpiar(req.body.estudiante_nombre);
-    const apoderado = limpiar(req.body.apoderado_nombre);
-    if (!estudiante || estudiante.length > 100) throw new ErrorNegocio('Escribe el nombre del estudiante');
-    if (!apoderado || apoderado.length > 100) throw new ErrorNegocio('Escribe tu nombre');
-    if (!firmaValida(req.body.firma)) throw new ErrorNegocio('Falta la firma');
-    const dniValido = v => typeof v === 'string' && /^\d{8}$/.test(v);
-    const dniApoderado = String(req.body.apoderado_dni || '').trim();
-    const dniEstudiante = String(req.body.estudiante_dni || '').trim();
-    const domicilio = limpiar(req.body.apoderado_domicilio);
-    const parentesco = limpiar(req.body.parentesco);
-    if (!dniValido(dniApoderado) || !dniValido(dniEstudiante)) throw new ErrorNegocio('Los DNI deben tener 8 dígitos');
-    if (!domicilio || domicilio.length > 250) throw new ErrorNegocio('Escribe un domicilio válido');
-    if (!['padre','madre','apoderado'].includes(parentesco)) throw new ErrorNegocio('Selecciona el parentesco');
-    if (typeof req.body.autoriza !== 'boolean') throw new ErrorNegocio('Marca AUTORIZO o NO AUTORIZO');
-    if (req.body.consentimiento_cotejo !== true) throw new ErrorNegocio('Confirma el consentimiento para cotejar tus datos');
-    if (req.body.consentimiento_firma !== true) throw new ErrorNegocio('Confirma el consentimiento para comparar tu firma con la referencia registrada');
-    const original = validarOriginal(req.body.original);
-    let cotejo;
-    try { cotejo = await cotejarDatos(dniApoderado, apoderado); }
-    catch (error) {
-      // No registrar DNI, nombres, credenciales, URL ni respuesta del proveedor.
-      console.warn('[COTEJO]', error.codigoCotejo || 'ERROR_INTERNO');
-      return res.status(503).json({error:'No se pudo verificar la identidad. Inténtalo más tarde.', codigo:'COTEJO_NO_DISPONIBLE'});
-    }
-    if (!cotejo.coincide) return res.status(422).json({error:'El DNI y los nombres del responsable no coinciden. Revisa ambos campos.',codigo:'COTEJO_NO_COINCIDE'});
-    // Buscar por las alternativas de nombre verificadas por Decolecta, nunca por DNI.
-    let verificacionFirma;
-    try {
-      const resultado = await cotejarReferencia(cotejo, req.body.firma, firmaModel.buscarPorNombres);
-      if (!resultado.ok) return res.status(422).json({error:resultado.error,codigo:resultado.codigo});
-      verificacionFirma = resultado.verificacion;
-    } catch (error) {
-      console.warn('[COTEJO_FIRMA]',error.code || 'ERROR_INTERNO');
-      return res.status(503).json({error:'No se pudo realizar la comparación de firma. Inténtalo más tarde.',codigo:'FIRMA_COTEJO_NO_DISPONIBLE'});
-    }
-    await registroModel.crearPermisoApoderado({ citaId: cita.id, estudiante, apoderado, firma: req.body.firma,
-      dniApoderado, dniEstudiante, domicilio, parentesco, autoriza: req.body.autoriza, original, verificacionFirma });
-    res.status(201).json({ ok: true });
-  } catch (error) {
-    responderError(res, error, 'Ocurrió un error. Inténtalo de nuevo.',
-      { 23505: [409, 'Ya existe un permiso firmado para este estudiante en esta visita'] });
+function datosFaciales(body,tipo) {
+  const nombre=limpiar(body[tipo==='permiso'?'apoderado_nombre':'director_nombre']);
+  const dni=String(body[tipo==='permiso'?'apoderado_dni':'director_dni']||'').trim();
+  if(nombre.length<3||nombre.length>100||!/^\d{8}$/.test(dni))throw new ErrorNegocio('Escribe nombre completo y DNI válido del responsable.');
+  if(tipo==='permiso'&&body.consentimiento_cotejo!==true)throw new ErrorNegocio('Confirma la consulta de DNI y nombres con Decolecta.');
+  const d={nombre,dni};
+  if(tipo==='permiso'){
+    Object.assign(d,{estudiante:limpiar(body.estudiante_nombre),dniEstudiante:String(body.estudiante_dni||'').trim(),domicilio:limpiar(body.apoderado_domicilio),parentesco:limpiar(body.parentesco),autoriza:body.autoriza});
+    if(!d.estudiante||d.estudiante.length>100||!/^\d{8}$/.test(d.dniEstudiante))throw new ErrorNegocio('Completa los datos del estudiante.');
+    if(!d.domicilio||d.domicilio.length>250||!['padre','madre','apoderado'].includes(d.parentesco)||typeof d.autoriza!=='boolean')throw new ErrorNegocio('Completa el domicilio, parentesco y decisión.');
   }
+  return d;
+}
+async function cotejarIdentidad(dni,nombre){
+  let c;
+  try{c=await cotejarDatos(dni,nombre);}
+  catch{throw new ErrorNegocio('No se pudo consultar Decolecta. Inténtalo más tarde.',503);}
+  if(!c.coincide)throw new ErrorNegocio('El DNI y los nombres del responsable no coinciden.',422);
+}
+const scopePublico=(req,tipo)=>tipo+':'+req.params.token;
+const iniciarRostro=tipo=>async(req,res)=>{
+  try{
+    await cargar(req,tipo,{envio:true});
+    const d=datosFaciales(req.body,tipo);
+    if(tipo==='permiso')await cotejarIdentidad(d.dni,d.nombre);
+    const referencia=await rostroModel.obtener(d.nombre);
+    if(!referencia)throw new ErrorNegocio('No hay una referencia facial registrada con ese nombre completo. Contacta a la encargada.',422);
+    res.json(reto.nuevo({scope:scopePublico(req,tipo),datos:d,referencia}));
+  }catch(e){responderError(res,e,'No se pudo iniciar la verificación facial');}
+};
+const capturarRostro=tipo=>async(req,res)=>{
+  try{
+    // El reto ya fue emitido para una visita vigente; se vuelve a comprobar en el envío final.
+    res.json(await reto.fotograma(req.body.reto,scopePublico(req,tipo),req.body.captura));
+  }catch(e){responderError(res,e,'No se pudo procesar la cámara');}
+};
+async function permisoEnviar(req,res){
+  try{
+    const cita=await cargar(req,'permiso',{envio:true});
+    const d=datosFaciales(req.body,'permiso');
+    const original=validarOriginal(req.body.original);
+    const rostro=await reto.consumir(req.body.reto,scopePublico(req,'permiso'),d,d.nombre);
+    await registroModel.crearPermisoApoderado({citaId:cita.id,estudiante:d.estudiante,apoderado:d.nombre,dniApoderado:d.dni,dniEstudiante:d.dniEstudiante,domicilio:d.domicilio,parentesco:d.parentesco,autoriza:d.autoriza,original,rostro});
+    res.status(201).json({ok:true});
+  }catch(e){responderError(res,e,'No se pudo registrar el permiso',{23505:[409,'Ya existe un permiso para este estudiante en esta visita']});}
 }
 
 // ---------- Director ----------
@@ -206,21 +204,15 @@ async function directorVer(req, res) {
   } catch (error) { responderError(res, error, 'Ocurrió un error. Inténtalo de nuevo.'); }
 }
 
-async function directorEnviar(req, res) {
-  try {
-    const cita = await cargar(req, 'director', { envio: true });
-    const nombre = limpiar(req.body.director_nombre);
-    if (!nombre || nombre.length > 100) throw new ErrorNegocio('Escribe el nombre del director o directora');
-    if (!firmaValida(req.body.firma)) throw new ErrorNegocio('Falta la firma');
-    const dni = String(req.body.director_dni || '').trim();
-    if (!/^\d{8}$/.test(dni)) throw new ErrorNegocio('El DNI del director debe tener 8 dígitos');
-    const original = validarOriginal(req.body.original);
-    await registroModel.guardarDirector(cita.id, nombre, req.body.firma, dni, original);
-    res.json({ ok: true });
-  } catch (error) { responderError(res, error, 'Ocurrió un error. Inténtalo de nuevo.'); }
+async function directorEnviar(req,res){
+  try{
+    const cita=await cargar(req,'director',{envio:true});
+    const d=datosFaciales(req.body,'director');
+    const original=validarOriginal(req.body.original);
+    const rostro=await reto.consumir(req.body.reto,scopePublico(req,'director'),d,d.nombre);
+    await registroModel.guardarDirector(cita.id,d.nombre,d.dni,original,rostro);
+    res.json({ok:true});
+  }catch(e){responderError(res,e,'No se pudo registrar el permiso');}
 }
-
-module.exports = {
-  disponibilidad, reservar, consultarSolicitud, colegios, docenteVer, docenteEnviar,
-  permisoVer, permisoEnviar, directorVer, directorEnviar
-};
+module.exports={disponibilidad,reservar,consultarSolicitud,colegios,docenteVer,docenteEnviar,
+ permisoVer,permisoEnviar,directorVer,directorEnviar,iniciarRostro,capturarRostro,cotejarIdentidad};

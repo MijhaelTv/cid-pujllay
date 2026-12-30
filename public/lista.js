@@ -56,7 +56,7 @@ function dibujarLista(contenedor, citaId, datos, recargar, mostrarError) {
     if (requierePermiso) {
       if (a.permiso_id) {
         const punto = el('a', 'Ver permiso', a.autoriza===true?'punto-verde':'');
-        punto.title = 'Ver permiso de uso de imagen firmado';
+        punto.title = 'Ver permiso de uso de imagen registrado';
         punto.setAttribute('aria-label', 'Ver permiso de uso de imagen de ' + a.nombre);
         punto.href = '/permiso-ver.html?cita=' + citaId + '&id=' + a.permiso_id;
         tdPermiso.appendChild(punto);

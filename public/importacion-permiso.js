@@ -43,12 +43,6 @@ function prepararImportacionPermiso() {
     });
     const fecha = copia.querySelector('#fecha-documento');
     if (fecha) fecha.replaceWith(linea('linea-fecha'));
-    const firma = copia.querySelector('#firma');
-    if (firma) {
-      const espacio = document.createElement('div');
-      espacio.className = 'firma-formato-blanco';
-      firma.replaceWith(espacio);
-    }
     copia.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
     blanco.replaceChildren(copia);
     document.body.classList.add('imprimir-formato-blanco');

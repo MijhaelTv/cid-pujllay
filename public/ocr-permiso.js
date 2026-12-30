@@ -1,5 +1,5 @@
 /* Todo se lee en el dispositivo. Las dependencias se sirven desde la propia aplicación. */
-function prepararOCRPermiso({selector, referencia, estado, formulario, firma, padre}) {
+function prepararOCRPermiso({selector, referencia, estado, formulario, padre}) {
   const boton = document.getElementById('procesar-ocr');
   const resultados = document.getElementById('ocr-resultados');
   const lista = document.getElementById('ocr-campos');
@@ -155,15 +155,15 @@ function prepararOCRPermiso({selector, referencia, estado, formulario, firma, pa
     }catch{if(actual===job){msg.textContent='No se pudo leer la zona. Puedes escribir el dato manualmente.';valor.disabled=false;guardar.disabled=false;}}
     finally{try{if(worker)await worker.terminate();}finally{ocupado=false;boton.disabled=false;campo.disabled=false;girar.disabled=false;leer.disabled=!rect;}}
   };
-  guardar.onclick=()=>{if(ocupado||formulario.hidden||referencia.hidden||valor.disabled)return;const id=campo.value,el=document.getElementById(id),v=valor.value.trim();if(!v||(id.endsWith('_dni')&&!/^\d{8}$/.test(v))||(el.maxLength>0&&v.length>el.maxLength)){msg.textContent='Comprueba el valor: el DNI debe tener exactamente ocho dígitos y el texto no puede estar vacío ni superar el límite del campo.';return;}if(el.value!==v){if(firma.hayFirma()&&!window.confirm('Se borrará la firma actual para firmar los datos corregidos. ¿Continuar?'))return;if(firma.hayFirma())firma.limpiar();el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(padre)document.getElementById('consentimiento_cotejo').checked=false;}msg.textContent='Campo aplicado. Revisa el formulario antes de firmarlo.';};
+  guardar.onclick=()=>{if(ocupado||formulario.hidden||referencia.hidden||valor.disabled)return;const id=campo.value,el=document.getElementById(id),v=valor.value.trim();if(!v||(id.endsWith('_dni')&&!/^\d{8}$/.test(v))||(el.maxLength>0&&v.length>el.maxLength)){msg.textContent='Comprueba el valor: el DNI debe tener exactamente ocho dígitos y el texto no puede estar vacío ni superar el límite del campo.';return;}if(el.value!==v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));if(padre)document.getElementById('consentimiento_cotejo').checked=false;}msg.textContent='Campo aplicado. Revisa el formulario antes de verificar tu identidad.';};
   aplicar.onclick=()=>{
     if(formulario.hidden)return;
     const seleccion=[...lista.querySelectorAll('input:checked')].map(x=>x.dataset.campo).filter(id=>propuestas[id]&&document.getElementById(id).value!==propuestas[id]);
     if(!seleccion.length){aviso.textContent='No hay cambios seleccionados.';return;}
-    if(firma.hayFirma()&&!window.confirm('Se borrará la firma actual para que puedas firmar los datos revisados. ¿Continuar?'))return;
-    if(firma.hayFirma())firma.limpiar();
+    
+    
     for(const id of seleccion){const el=document.getElementById(id);el.value=propuestas[id];el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}
     if(padre)document.getElementById('consentimiento_cotejo').checked=false;
-    aviso.textContent='Campos completados. Corrige lo necesario y confirma la autorización y la firma manualmente.';formulario.scrollIntoView({behavior:'smooth',block:'start'});
+    aviso.textContent='Campos completados. Corrige lo necesario y confirma la autorización y la identidad facial.';formulario.scrollIntoView({behavior:'smooth',block:'start'});
   };
 }

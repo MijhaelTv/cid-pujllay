@@ -166,7 +166,7 @@ async function verDirector(req, res) {
     const datos = await citaModel.obtener(Number(req.params.id));
     if (!datos) throw new ErrorNegocio('La cita no existe', 404);
     const permiso = await registroModel.obtenerDirector(Number(req.params.id));
-    if (!permiso) throw new ErrorNegocio('El director todavía no firmó', 404);
+    if (!permiso) throw new ErrorNegocio('El director todavía no registró su permiso', 404);
     // La relación se construye a partir de permisos realmente recibidos, no de nombres inventados.
     const registros = await registroModel.listarPermisosParaDirector(Number(req.params.id));
     res.json({ ...permiso, fecha: datos.cita.fecha, institucion: datos.docente?.institucion || datos.cita.institucion,

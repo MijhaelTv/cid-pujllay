@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Permiso firmado</title>
+  <title>Permiso registrado</title>
   <link rel="stylesheet" href="/estilos.css?v=9">
   <script src="/responsive.js" defer></script>
   <link rel="stylesheet" href="/admin-theme.css?v=9">
 </head>
 <body class="cid-admin">
   <nav><a href="#" id="volver">← Volver a la cita</a></nav>
-  <h1 id="titulo"><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Permiso firmado</h1>
+  <h1 id="titulo"><img class="logo-institucional" src="/img/logo-pujllay.png" alt="Logotipo CID PUJLLAY"> Permiso registrado</h1>
   <p class="error" id="error"></p>
   <div id="contenido" hidden>
     <p id="linea1"></p>
     <p id="linea2"></p>
     <p id="linea3" class="nota"></p>
     <div id="datos-oficiales"></div>
-    <section id="firma-cotejo" hidden><h2>Cotejo de firma</h2><p id="firma-cotejo-estado"></p><p class="nota">Comparación visual de trazos; no certifica la identidad.</p></section>
-    <p>Firma:</p>
-    <img id="firma" class="imagen-firma" alt="Firma">
+    <section id="rostro-cotejo" hidden><h2>Verificación facial</h2><p id="rostro-cotejo-estado"></p><p class="nota">Comparación facial y prueba de parpadeo; no equivale a certificación de identidad infalible.</p></section><section id="firma-cotejo" hidden><h2>Cotejo de firma</h2><p id="firma-cotejo-estado"></p><p class="nota">Comparación visual de trazos; no certifica la identidad.</p></section>
+    <p id="firma-historica" hidden>Firma del registro histórico:</p>
+    <img hidden id="firma" class="imagen-firma" alt="Firma">
     <section id="anexo-director" class="anexo-director" hidden>
       <div class="cabecera-oficial"><div class="logo-vacio"></div><strong>RELACIÓN DE ESTUDIANTES — CID PUJLLAY</strong><div class="logo-vacio"></div></div>
       <p id="datos-anexo"></p>
@@ -29,7 +29,7 @@
     <div class="solo-edicion"><p id="original-estado" class="nota"></p><a id="descargar-original" hidden>Descargar archivo original adjunto</a> <button class="btn" id="imprimir" type="button">Imprimir registro del permiso / PDF</button></div>
   </div>
 
-  <script src="/comun.js?v=6"></script>
+  <script src="/comun.js?v=10"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const cita = params.get('cita');
@@ -69,20 +69,26 @@
         }
       } else {
         document.getElementById('titulo').textContent = 'Permiso de uso de imagen';
-        document.getElementById('firma-cotejo').hidden = false;
+        document.getElementById('firma-cotejo').hidden = !p.firma;
         document.getElementById('firma-cotejo-estado').textContent = p.firma_cotejada_en
           ? 'Similitud aceptada: ' + p.firma_similitud + '/100 · Umbral: ' + p.firma_umbral + ' · Referencia: ' + (p.firma_referencia_id || 'eliminada') + ' · Método: ' + p.firma_algoritmo +
             (p.firma_muestras_evaluadas ? ' · Muestras evaluadas: ' + p.firma_muestras_evaluadas + ' · Mejor coincidencia: ' + (p.firma_muestra_origen === 'canvas' ? 'Canvas #' + (p.firma_muestra_id || 'eliminada') : 'referencia original') : '')
           : 'Sin cotejo de firma (registro anterior).';
         document.getElementById('linea1').textContent = 'Estudiante: ' + p.estudiante_nombre;
-        document.getElementById('linea2').textContent = 'Firmado por: ' + p.apoderado_nombre + ' (padre, madre o apoderado)';
+        document.getElementById('linea2').textContent = 'Responsable: ' + p.apoderado_nombre + ' (padre, madre o apoderado)';
         document.getElementById('datos-oficiales').textContent = 'Decisión: ' + (p.autoriza === true ? 'AUTORIZO' : p.autoriza === false ? 'NO AUTORIZO' : 'Sin registro anterior') +
           ' · DNI del estudiante: ' + (p.estudiante_dni || '—') + ' · DNI del apoderado: ' + (p.apoderado_dni || '—') +
           ' · Domicilio: ' + (p.apoderado_domicilio || '—');
       }
       document.getElementById('linea3').textContent =
-        'Visita del ' + fechaBonita(p.fecha) + ' · Firmado el ' + fecha.toLocaleString('es-PE');
-      document.getElementById('firma').src = p.firma; // el servidor solo guarda imagenes PNG validadas
+        'Visita del ' + fechaBonita(p.fecha) + ' · Registrado el ' + fecha.toLocaleString('es-PE');
+      if(p.rostro_verificado_en){
+        document.getElementById('rostro-cotejo').hidden=false;
+        document.getElementById('rostro-cotejo-estado').textContent='Identidad facial aceptada · Similitud coseno: '+Number(p.rostro_similitud).toFixed(3)+' · Umbral: '+Number(p.rostro_umbral).toFixed(3)+' · Parpadeos: '+p.rostro_parpadeos+' · Modelo: '+p.rostro_modelo+' · Referencia: '+(p.rostro_referencia_id||'retirada');
+      }else if(p.firma){
+        document.getElementById('firma-historica').hidden=false;
+        document.getElementById('firma').hidden=false;document.getElementById('firma').src=p.firma;
+      }
       document.getElementById('contenido').hidden = false;
     }
     document.getElementById('imprimir').addEventListener('click', () => window.print());
